@@ -1,5 +1,5 @@
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from arrivals.domain.calibration import Calibration
 from arrivals.domain.errors import UnknownRouteError
@@ -43,7 +43,9 @@ class ArrivalModel:
         for run in state.runs(crossings):
             self._segments.observe(route, run.segment_index, run.seconds)
         outcomes = self._measure(route, movement, crossings)
-        prediction = self._predictor.predict(route, movement)
+        # From the furthest point reached: GPS jitter must not bring a passed stop back.
+        furthest = replace(movement, progress_meters=advanced.progress_meters)
+        prediction = self._predictor.predict(route, furthest)
         self._pending.remember(records_of(route, prediction))
         return Step(prediction, crossings, outcomes)
 
