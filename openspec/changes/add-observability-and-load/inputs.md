@@ -51,6 +51,15 @@ Feature: Cambiar contratos sin romper
     Then la integración continua rechaza el cambio
 ```
 
+### H-006 Evaluar el criterio de arquitectura
+```gherkin
+Feature: Evaluar el criterio de arquitectura
+  Scenario: Lectura de un entrevistador
+    Given un entrevistador con cinco minutos
+    When abre el caso de estudio
+    Then entiende el problema, las decisiones, sus costos y la evidencia medida
+```
+
 ## Contratos OpenAPI y arquitectura del BFF
 
 Sin contratos nuevos.

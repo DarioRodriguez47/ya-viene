@@ -18,6 +18,7 @@ La telemetría ya está en `yaviene_platform` y queda inactiva sin endpoint. El 
 - Redis con AOF `everysec` y volumen. Consumidores y publicadores se reconectan solos.
 - Reenvío: `python -m yaviene_platform.dead_letters list|replay <canal>`, sin interfaz.
 - Compatibilidad: `oasdiff` para OpenAPI y un comparador pequeño propio para los esquemas de eventos, contra la rama base.
+- Caso de estudio en `docs/case-study.md` (español e inglés): problema, atributos de calidad con su meta y su medida, diagramas C4 de contexto y contenedores, secuencia de una caída, modos de fallo, alternativas descartadas y cuándo no usar esta arquitectura. Cada cifra enlaza a `docs/results.md`. No se atribuyen usuarios ni uso real.
 - README en español con resumen en inglés. Las cifras llevan fecha, máquina y comando.
 
 ## Risks / Trade-offs

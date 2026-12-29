@@ -25,3 +25,7 @@
   - agente: backend
   - depende de: 1.1, 1.2, 1.3, 1.4
   - historia: H-003
+- [ ] 2.2 Escribir `docs/case-study.md` con diagramas C4, atributos de calidad medidos y modos de fallo; cada cifra coincide con `docs/results.md`
+  - agente: backend
+  - depende de: 1.1, 1.2, 1.3
+  - historia: H-006
