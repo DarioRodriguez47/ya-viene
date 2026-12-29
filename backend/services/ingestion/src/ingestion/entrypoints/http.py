@@ -3,7 +3,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, FastAPI, Header, Request, Response
 from fastapi.responses import JSONResponse
-from opentelemetry import metrics, trace
+from opentelemetry import metrics
 from pydantic import ValidationError
 from yaviene_platform.http import (
     PROBLEM_MEDIA_TYPE,
@@ -19,8 +19,6 @@ from ingestion.entrypoints.bodies import BatchBody, ReceiptBody, describe, split
 from ingestion.entrypoints.metrics import PositionCounter
 
 RETRY_AFTER_SECONDS = 2
-
-_tracer = trace.get_tracer(__name__)
 
 DeviceKey = Annotated[str | None, Header(alias="X-Device-Key")]
 
@@ -41,13 +39,12 @@ def _router(report: ReportPositions, device_key: bytes, counter: PositionCounter
 
     @router.post("/positions", status_code=202)
     async def positions(request: Request, x_device_key: DeviceKey = None) -> Response:
-        with _tracer.start_as_current_span("POST /v1/positions", kind=trace.SpanKind.SERVER):
-            # The body is read only after the key, so strangers cost nothing to turn away.
-            _authenticate(x_device_key, device_key)
-            batch = _parse(await request.body())
-            accepted, rejected = split_batch(batch.positions)
-            await report(accepted)
-            counter.add(accepted=len(accepted), rejected=len(rejected))
+        # The body is read only after the key, so strangers cost nothing to turn away.
+        _authenticate(x_device_key, device_key)
+        batch = _parse(await request.body())
+        accepted, rejected = split_batch(batch.positions)
+        await report(accepted)
+        counter.add(accepted=len(accepted), rejected=len(rejected))
         receipt = ReceiptBody(accepted=len(accepted), rejected=rejected)
         return Response(receipt.model_dump_json(), status_code=202, media_type="application/json")
 
