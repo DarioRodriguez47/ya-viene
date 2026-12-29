@@ -12,7 +12,8 @@
     "test": "vitest run --passWithNoTests",
     "fake": "node --experimental-strip-types fake-server/server.ts",
     "dev:fake": "node scripts/dev-fake.mjs",
-    "fixture": "node fake-server/build-fixture.mjs"
+    "fixture": "node fake-server/build-fixture.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/sofia-sans": "^5.2.8",

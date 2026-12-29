@@ -1,5 +1,6 @@
 // Stands in for network, arrivals and live behind the edge proxy, for development and e2e.
 // FIXTURE points at another JSON array of contract `Line`s; FAKE_PORT changes the port.
+// FAULTS_ENABLED=false refuses faults; FAULT_COOLDOWN_MS shortens the wait between them.
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { pathToFileURL } from "node:url";
@@ -16,7 +17,9 @@ const fixture = process.env.FIXTURE
   ? pathToFileURL(process.env.FIXTURE)
   : new URL("fixture.json", import.meta.url);
 const lines = JSON.parse(readFileSync(fixture, "utf8")) as Line[];
-const pipeline = new FakePipeline();
+const faultsEnabled = process.env.FAULTS_ENABLED !== "false";
+const cooldown = process.env.FAULT_COOLDOWN_MS;
+const pipeline = new FakePipeline(cooldown ? Number(cooldown) : undefined);
 const activeVehicles = lines.reduce((total, line) => total + fleetOf(line).length, 0);
 
 type Reply = { status: number; body?: unknown; headers?: Record<string, string> };
@@ -50,6 +53,7 @@ const routes: Route[] = [
     "POST",
     /^\/api\/live\/v1\/operations\/faults$/,
     () => {
+      if (!faultsEnabled) return problem(403, "Fault injection is disabled");
       const wait = pipeline.crash(Date.now());
       return wait === null ? { status: 202 } : problem(429, "Too soon", { "retry-after": String(wait) });
     },

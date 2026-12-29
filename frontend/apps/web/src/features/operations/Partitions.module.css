@@ -1,0 +1,53 @@
+.list {
+  margin-top: var(--space-2);
+  border-top: 3px solid var(--asfalto);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 3rem;
+  align-items: center;
+  gap: var(--space-3);
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  padding-inline: var(--space-4);
+  border-bottom: 1px solid var(--linea-gris);
+  background: var(--nube);
+}
+
+.number {
+  font-family: var(--font-letrero);
+  font-size: var(--size-xl);
+  font-weight: 800;
+}
+
+.owner {
+  overflow-wrap: anywhere;
+  animation: takeover 600ms ease-out;
+}
+
+.mark {
+  font-size: var(--size-s);
+  font-weight: 600;
+}
+
+/* Drawn apart from the borders, so the corners of the rows stay square. */
+.row[data-affected="true"]::before {
+  position: absolute;
+  width: 8px;
+  background: var(--ecovia);
+  content: "";
+  inset: 0 auto 0 0;
+}
+
+.row[data-orphan="true"] {
+  background: var(--ecovia);
+  color: var(--nube);
+}
+
+@keyframes takeover {
+  from {
+    transform: translateX(1.5rem);
+  }
+}
