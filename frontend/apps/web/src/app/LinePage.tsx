@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Line, LineSummary } from "@yaviene/client";
 import { useNavigate, useParams, useSearchParams } from "react-router";
+import { ArrivalsPanel } from "../features/arrivals/ArrivalsPanel";
 import { DirectionSwitch } from "../features/line/DirectionSwitch";
 import { LineSigns } from "../features/line/LineSigns";
 import { RouteMap } from "../features/line/RouteMap";
 import { Thread } from "../features/line/Thread";
+import { northFirst } from "../features/line/threadLayout";
 import { DIRECTION_WORD } from "../shared/labels";
 import { Notice } from "../shared/Notice";
 import { useServices } from "../shared/services";
 import { useLineStream } from "../shared/useLineStream";
+import { useNow } from "../shared/useNow";
 import styles from "./LinePage.module.css";
 import { readSelection, twinStop, writeSelection, type Selection } from "./selection";
 
@@ -63,6 +66,8 @@ function LineView({ lines, summary, selection }: LineViewProps) {
   const detail = useQuery({ queryKey: ["line", summary.id], queryFn: () => network.getLine(summary.id) });
   const { direction } = selection;
   const select = (next: Selection) => setParams(writeSelection(next), { replace: true });
+  const changeDirection = (next: Selection["direction"]) =>
+    select({ direction: next, stopId: detail.data ? twinOf(detail.data, selection, next) : null });
   const hrefOf = (lineId: string) => `/linea/${lineId}?${writeSelection({ direction, stopId: null })}`;
 
   return (
@@ -72,12 +77,7 @@ function LineView({ lines, summary, selection }: LineViewProps) {
       </h1>
       <div className={styles.toolbar}>
         <LineSigns lines={lines} selectedId={summary.id} direction={direction} hrefOf={hrefOf} />
-        <DirectionSwitch
-          value={direction}
-          onChange={(next) =>
-            select({ direction: next, stopId: detail.data ? twinOf(detail.data, selection, next) : null })
-          }
-        />
+        <DirectionSwitch value={direction} onChange={changeDirection} />
       </div>
       {detail.isError && (
         <Notice
@@ -90,6 +90,7 @@ function LineView({ lines, summary, selection }: LineViewProps) {
           line={detail.data}
           selection={selection}
           onSelectStop={(next) => select({ direction, stopId: next })}
+          onSwitchDirection={changeDirection}
         />
       )}
     </>
@@ -107,16 +108,30 @@ interface LiveLineProps {
   readonly line: Line;
   readonly selection: Selection;
   onSelectStop(stopId: string): void;
+  onSwitchDirection(direction: Selection["direction"]): void;
 }
 
-function LiveLine({ line, selection, onSelectStop }: LiveLineProps) {
+function LiveLine({ line, selection, onSelectStop, onSwitchDirection }: LiveLineProps) {
   const live = useLineStream(line.id);
+  const now = useNow();
   const route = routeOf(line, selection.direction);
   if (!route) return null;
   const stop = route.stops.find((candidate) => candidate.id === selection.stopId);
 
   return (
     <main className={styles.board}>
+      <div className={styles.arrivals}>
+        <ArrivalsPanel
+          system={line.system}
+          direction={route.direction}
+          stops={northFirst(route.direction, route.stops)}
+          selectedId={stop?.id ?? null}
+          live={live}
+          now={now}
+          onSelect={onSelectStop}
+          onSwitchDirection={onSwitchDirection}
+        />
+      </div>
       <div className={styles.thread}>
         <Thread
           line={line}
