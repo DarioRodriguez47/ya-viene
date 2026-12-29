@@ -38,3 +38,10 @@ node scripts/checks.mjs integration  # tests against real Redis and PostgreSQL c
 
 One commit per task, imperative mood, in English. A pull request names the stories it covers and
 includes the result of the checks.
+
+## Service conventions
+
+- `python -m <service>` starts it. HTTP services listen on port 8000 and expose `/health`; the edge strips `/api/<service>`.
+- Settings come from environment variables: `REDIS_URL`, `DATABASE_URL`, `NETWORK_URL`, `INGESTION_URL`, `DEVICE_KEY`, `FAULTS_ENABLED`, plus the service's own.
+- A worker owner id is `<hostname>-<random>`, so two replicas never collide.
+- Processes are crash-only: on an unrecoverable error they exit and the container restarts them.

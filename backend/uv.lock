@@ -8,7 +8,11 @@ resolution-markers = [
 
 [manifest]
 members = [
+    "yaviene-arrivals",
+    "yaviene-live",
     "yaviene-platform",
+    "yaviene-simulator",
+    "yaviene-tracking",
 ]
 
 [manifest.dependency-groups]
@@ -1540,6 +1544,16 @@ wheels = [
 ]
 
 [[package]]
+name = "yaviene-arrivals"
+version = "0.1.0"
+source = { editable = "services/arrivals" }
+
+[[package]]
+name = "yaviene-live"
+version = "0.1.0"
+source = { editable = "services/live" }
+
+[[package]]
 name = "yaviene-platform"
 version = "0.1.0"
 source = { editable = "libs/platform" }
@@ -1574,3 +1588,25 @@ requires-dist = [
     { name = "testcontainers", extras = ["postgres", "redis"], marker = "extra == 'testing'", specifier = ">=4.15" },
 ]
 provides-extras = ["testing"]
+
+[[package]]
+name = "yaviene-simulator"
+version = "0.1.0"
+source = { editable = "services/simulator" }
+dependencies = [
+    { name = "yaviene-platform" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "yaviene-platform", editable = "libs/platform" }]
+
+[[package]]
+name = "yaviene-tracking"
+version = "0.1.0"
+source = { editable = "services/tracking" }
+dependencies = [
+    { name = "yaviene-platform" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "yaviene-platform", editable = "libs/platform" }]
