@@ -4,7 +4,15 @@ import { SofiaSansExtraCondensed_800ExtraBold } from "@expo-google-fonts/sofia-s
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { asyncStorageStore } from "../shared/asyncStorageStore";
+import { createServices } from "../shared/createServices";
+import { ServicesProvider } from "../shared/services";
 import { color, font, size } from "../shared/tokens";
+
+const services = createServices({
+  serverUrl: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8080",
+  store: asyncStorageStore,
+});
 
 export default function RootLayout() {
   const [loaded, failed] = useFonts({
@@ -16,7 +24,7 @@ export default function RootLayout() {
   if (!loaded && !failed) return null;
 
   return (
-    <>
+    <ServicesProvider value={services}>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -28,7 +36,8 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ title: "Ya viene" }} />
+        <Stack.Screen name="stops/[stopId]" options={{ title: "Parada" }} />
       </Stack>
-    </>
+    </ServicesProvider>
   );
 }

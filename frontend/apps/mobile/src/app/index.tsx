@@ -1,15 +1,14 @@
-import { StyleSheet, Text, View } from "react-native";
-import { color, font, size, space } from "../shared/tokens";
+import { useIsFocused, useRouter } from "expo-router";
+import { SavedScreen } from "../features/saved/SavedScreen";
 
 export default function Home() {
+  const router = useRouter();
   return (
-    <View style={styles.screen}>
-      <Text style={styles.text}>Todavía no guardas paradas.</Text>
-    </View>
+    <SavedScreen
+      visible={useIsFocused()}
+      onOpenStop={({ lineId, stopId }) =>
+        router.push({ pathname: "/stops/[stopId]", params: { stopId, lineId } })
+      }
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { padding: space[4] },
-  text: { color: color.asfalto, fontFamily: font.texto, fontSize: size.l },
-});
