@@ -7,7 +7,7 @@ from redis.asyncio import Redis
 from redis.exceptions import ResponseError
 
 from yaviene_platform.leases import lease_key
-from yaviene_platform.partitions import stream_name
+from yaviene_platform.partitions import dead_stream_name, stream_name
 from yaviene_platform.publisher import EVENT_FIELD, STREAM_MAXLEN
 
 # Reading only while holding the lease, in one step, keeps a worker that was paused past its
@@ -44,7 +44,7 @@ class PartitionStream:
         self._group = group
         self._partition = partition
         self._stream = stream_name(channel, partition)
-        self._dead_stream = f"{channel}.dead"
+        self._dead_stream = dead_stream_name(channel)
         self._keys = [lease_key(group, partition), self._stream]
         # The consumer is named after the partition so the next owner inherits what is pending.
         self._args: list[str | int] = [owner, group, str(partition), batch_size]
