@@ -2,7 +2,7 @@
 
 ## 1. Base
 
-- [ ] 1.1 Crear workspace pnpm en `frontend/` con TypeScript, eslint, vitest y tokens; `node scripts/checks.mjs lint` pasa
+- [x] 1.1 Crear workspace pnpm en `frontend/` con TypeScript, eslint, vitest y tokens; `node scripts/checks.mjs lint` pasa
   - agente: frontend
   - depende de: ninguna
   - historia: H-001
