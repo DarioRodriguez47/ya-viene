@@ -35,6 +35,19 @@ services:
       ingestion: { condition: service_healthy }
       arrivals: { condition: service_healthy }
       live: { condition: service_healthy }
+      web: { condition: service_healthy }
+
+  web:
+    build: { context: ., dockerfile: frontend/apps/web/Dockerfile }
+    restart: unless-stopped
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+      start_interval: 1s
 
   network:
     <<: *service

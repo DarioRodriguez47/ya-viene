@@ -28,4 +28,8 @@
 	handle /api/* {
 		respond 404
 	}
+
+	handle {
+		reverse_proxy web:80
+	}
 }
