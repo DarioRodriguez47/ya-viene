@@ -24,6 +24,7 @@ MAX_PATH_GAP_METERS = 150.0
 SIMPLIFY_TOLERANCE_METERS = 3.0
 MIN_STOPS = 15
 COORDINATE_DECIMALS = 6
+MIN_POINTS_TO_SIMPLIFY = 3
 
 # OSM names some stations differently per direction and drops some accents.
 STOP_NAMES: Mapping[str, str] = {
@@ -188,7 +189,7 @@ def cut(path: Sequence[Point], start: Projection, end: Projection) -> tuple[Poin
 
 def simplify(path: Sequence[Point], tolerance_meters: float) -> tuple[Point, ...]:
     """Douglas-Peucker: drop the points that move the path less than the tolerance."""
-    if len(path) < 3:
+    if len(path) < MIN_POINTS_TO_SIMPLIFY:
         return tuple(path)
     chord = (path[0], path[-1])
     offsets = [project(point, chord).offset_meters for point in path[1:-1]]
