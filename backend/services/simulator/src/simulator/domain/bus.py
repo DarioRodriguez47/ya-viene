@@ -2,7 +2,7 @@ from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import datetime
 from random import Random
-from uuid import UUID
+from uuid import NAMESPACE_OID, UUID, uuid5
 
 from simulator.domain.clock import Clock
 from simulator.domain.speed import SpeedProfile
@@ -45,7 +45,7 @@ class VirtualBus:
         self._rng = rng
         self._dwell = dwell
         self._at = clock.now()
-        self._trip_id = self._new_trip_id()
+        self._trip_id = self._new_trip_id(self._at)
         self._halts = self._current.route.halts
         self._next_halt = bisect_right(self._halts, start_meters)
         self._progress = start_meters
@@ -64,7 +64,7 @@ class VirtualBus:
         if self._waiting_seconds > 0:
             return self._wait(available)
         if self._next_halt == len(self._halts):
-            self._turn_around()
+            self._turn_around(at)
         return self._drive(available, at)
 
     def _wait(self, available: float) -> float:
@@ -85,15 +85,17 @@ class VirtualBus:
         self._waiting_seconds = self._dwell.draw(self._rng)
         return used
 
-    def _turn_around(self) -> None:
+    def _turn_around(self, at: datetime) -> None:
         self._current, self._following = self._following, self._current
         self._halts = self._current.route.halts
         self._next_halt = 0
         self._progress = 0.0
-        self._trip_id = self._new_trip_id()
+        self._trip_id = self._new_trip_id(at)
 
-    def _new_trip_id(self) -> UUID:
-        return UUID(int=self._rng.getrandbits(128), version=4)
+    def _new_trip_id(self, at: datetime) -> UUID:
+        # Never from the seed alone: a restarted simulator would resume old trips from behind,
+        # and tracking does not let a trip go backwards.
+        return uuid5(NAMESPACE_OID, f"{self._vehicle_id}:{at.isoformat()}")
 
     def _report(self, at: datetime) -> PositionReport:
         route = self._current.route
