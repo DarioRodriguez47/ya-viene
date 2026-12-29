@@ -1,5 +1,4 @@
 import pytest
-
 from arrivals.domain.trip import Crossing, SegmentRun, TripState
 from arrivals_builders import ROUTE, at, movement
 

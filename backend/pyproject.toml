@@ -8,6 +8,7 @@ yaviene-platform = { workspace = true }
 dev = [
   "yaviene-platform[testing]",
   "asyncpg-stubs",
+  "hypothesis",
   "import-linter",
   "jsonschema[format]",
   "mypy",
@@ -29,6 +30,10 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RET", "C90", "N", "PT", "ASYNC", "PL
 
 [tool.ruff.lint.mccabe]
 max-complexity = 6
+
+[tool.ruff.lint.pylint]
+# A consumer is wired from seven collaborators.
+max-args = 7
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["PLR2004"]

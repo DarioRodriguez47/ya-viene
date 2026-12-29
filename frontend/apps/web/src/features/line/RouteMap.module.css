@@ -1,0 +1,49 @@
+.figure {
+  --color: var(--trole);
+  min-width: 0;
+  min-height: 0;
+}
+
+.figure[data-system="ecovia"] {
+  --color: var(--ecovia);
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+}
+
+.route {
+  fill: none;
+  stroke: var(--color);
+  stroke-linejoin: round;
+  stroke-width: 9;
+}
+
+.stop {
+  fill: var(--nube);
+}
+
+.bus {
+  fill: var(--asfalto);
+  stroke: var(--nube);
+  stroke-width: 4;
+  transition: transform 2s linear;
+}
+
+.selected {
+  fill: var(--letrero);
+  stroke: var(--asfalto);
+  stroke-width: 5;
+}
+
+.terminal,
+.label {
+  fill: var(--asfalto);
+  font-family: var(--font-letrero);
+  font-size: 32px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--cielo);
+  stroke-width: 8;
+}

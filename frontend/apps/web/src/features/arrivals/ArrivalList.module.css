@@ -1,0 +1,60 @@
+.list {
+  display: grid;
+}
+
+.arrival {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.arrival:first-child {
+  background: var(--letrero);
+}
+
+.range {
+  font-family: var(--font-letrero);
+  font-size: var(--size-2xl);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.arrival:first-child .range {
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.ruler {
+  position: relative;
+  display: block;
+  height: 0.75rem;
+  border-block: 0 solid var(--asfalto);
+  background:
+    repeating-linear-gradient(90deg, var(--asfalto) 0 2px, transparent 2px calc(100% / 3)) left /
+      calc(100% - 2px) 100% no-repeat,
+    linear-gradient(var(--asfalto), var(--asfalto)) right / 2px 100% no-repeat,
+    linear-gradient(var(--asfalto), var(--asfalto)) center / 100% 2px no-repeat;
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--color, var(--trole));
+  transition:
+    left 1s linear,
+    width 1s linear;
+}
+
+.scale {
+  display: grid;
+  padding: var(--space-1) var(--space-4) 0;
+  color: var(--asfalto-suave);
+  font-size: var(--size-s);
+  grid-template-columns: repeat(3, 1fr) 0;
+  white-space: nowrap;
+}
+
+.scale span:last-child {
+  justify-self: end;
+}

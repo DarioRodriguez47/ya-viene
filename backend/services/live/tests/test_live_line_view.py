@@ -2,7 +2,6 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
-
 from live.domain.line_view import LineView
 from live.domain.values import Direction, VehicleArrivals, VehiclePosition
 
