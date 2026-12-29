@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info: { title: Ingestion, version: 1.0.0, description: Receives GPS fixes from vehicles. Behind the edge at /api/ingestion. }
+paths:
+  /v1/positions:
+    post:
+      operationId: reportPositions
+      security: [{ deviceKey: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [positions]
+              properties:
+                positions: { type: array, minItems: 1, maxItems: 500, items: { $ref: '../events/position-reported.schema.json' } }
+      responses:
+        '202':
+          description: Valid positions were queued. Invalid ones are listed and do not block the rest.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, rejected]
+                properties:
+                  accepted: { type: integer }
+                  rejected:
+                    type: array
+                    items: { type: object, required: [index, reason], properties: { index: { type: integer }, reason: { type: string } } }
+        '401': { description: Missing or wrong X-Device-Key, content: { application/problem+json: { schema: { $ref: './problem.yaml#/Problem' } } } }
+        '422': { description: Malformed batch, content: { application/problem+json: { schema: { $ref: './problem.yaml#/Problem' } } } }
+        '503':
+          description: Backlog too large. Retry after the Retry-After header.
+          headers: { Retry-After: { schema: { type: integer } } }
+          content: { application/problem+json: { schema: { $ref: './problem.yaml#/Problem' } } }
+components:
+  securitySchemes:
+    deviceKey: { type: apiKey, in: header, name: X-Device-Key }

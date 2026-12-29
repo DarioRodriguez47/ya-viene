@@ -1,0 +1,16 @@
+.worktrees/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+.hypothesis/
+dist/
+.expo/
+coverage/
+test-results/
+playwright-report/
+.env

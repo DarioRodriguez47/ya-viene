@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info: { title: Network, version: 1.0.0, description: Lines, paths and stops. Behind the edge at /api/network. }
+paths:
+  /v1/lines:
+    get:
+      operationId: listLines
+      responses:
+        '200': { description: All lines, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/LineSummary' } } } } }
+  /v1/lines/{lineId}:
+    get:
+      operationId: getLine
+      parameters: [{ name: lineId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: The line, content: { application/json: { schema: { $ref: '#/components/schemas/Line' } } } }
+        '404': { description: Unknown line, content: { application/problem+json: { schema: { $ref: './problem.yaml#/Problem' } } } }
+  /v1/stops/nearby:
+    get:
+      operationId: findNearbyStops
+      parameters:
+        - { name: latitude, in: query, required: true, schema: { type: number, minimum: -90, maximum: 90 } }
+        - { name: longitude, in: query, required: true, schema: { type: number, minimum: -180, maximum: 180 } }
+        - { name: radiusMeters, in: query, schema: { type: integer, minimum: 50, maximum: 3000, default: 1000 } }
+      responses:
+        '200': { description: Up to 20 stops ordered by distance, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NearbyStop' } } } } }
+        '422': { description: Invalid coordinates, content: { application/problem+json: { schema: { $ref: './problem.yaml#/Problem' } } } }
+components:
+  schemas:
+    NearbyStop:
+      type: object
+      required: [stop, lineId, direction, distanceMeters]
+      properties:
+        stop: { $ref: '#/components/schemas/Stop' }
+        lineId: { type: string }
+        direction: { type: string, enum: [northbound, southbound] }
+        distanceMeters: { type: number }
+    LineSummary:
+      type: object
+      required: [id, code, name, system, southTerminal, northTerminal]
+      properties:
+        id: { type: string, examples: [trole-c1] }
+        code: { type: string, examples: [C1] }
+        name: { type: string }
+        system: { type: string, enum: [trolebus, ecovia] }
+        southTerminal: { type: string }
+        northTerminal: { type: string }
+    Line:
+      allOf:
+        - $ref: '#/components/schemas/LineSummary'
+        - type: object
+          required: [directions]
+          properties:
+            directions: { type: array, minItems: 2, maxItems: 2, items: { $ref: '#/components/schemas/Direction' } }
+    Direction:
+      type: object
+      required: [direction, lengthMeters, path, stops]
+      properties:
+        direction: { type: string, enum: [northbound, southbound] }
+        lengthMeters: { type: number }
+        path:
+          type: array
+          description: Ordered [longitude, latitude] pairs.
+          items: { type: array, items: { type: number }, minItems: 2, maxItems: 2 }
+        stops: { type: array, description: Ordered by progress., items: { $ref: '#/components/schemas/Stop' } }
+    Stop:
+      type: object
+      required: [id, name, latitude, longitude, progressMeters]
+      properties:
+        id: { type: string, description: 'Unique per line and direction, for example trole-c1:northbound:villaflora.' }
+        name: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        progressMeters: { type: number }

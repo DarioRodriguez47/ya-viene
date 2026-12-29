@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vehicle-moved.schema.json",
+  "title": "VehicleMoved",
+  "description": "Accepted position snapped to its line. Producer: tracking. Consumers: arrivals, live. Event id: `moved:{vehicleId}:{recordedAt epoch ms}`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["vehicleId", "tripId", "lineId", "direction", "recordedAt", "latitude", "longitude", "speedKmh", "progressMeters", "offRouteMeters"],
+  "properties": {
+    "vehicleId": { "type": "string" },
+    "tripId": { "type": "string", "format": "uuid" },
+    "lineId": { "type": "string" },
+    "direction": { "enum": ["northbound", "southbound"] },
+    "recordedAt": { "type": "string", "format": "date-time" },
+    "latitude": { "type": "number", "description": "Snapped to the path." },
+    "longitude": { "type": "number", "description": "Snapped to the path." },
+    "speedKmh": { "type": "number", "minimum": 0 },
+    "progressMeters": { "type": "number", "minimum": 0, "description": "Distance from the first stop of the direction." },
+    "offRouteMeters": { "type": "number", "minimum": 0 }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "live-message.schema.json",
+  "title": "LiveMessage",
+  "description": "Server to client messages on GET /api/live/v1/lines/{lineId}/stream (WebSocket). The first message is always a snapshot; a reconnecting client gets a new one and replaces its state. The client sends nothing. Close codes: 4404 unknown line, 1013 client too slow.",
+  "oneOf": [
+    { "$ref": "#/$defs/Snapshot" },
+    { "$ref": "#/$defs/VehicleUpdate" },
+    { "$ref": "#/$defs/ArrivalsUpdate" },
+    { "$ref": "#/$defs/VehicleGone" }
+  ],
+  "$defs": {
+    "Snapshot": {
+      "type": "object", "additionalProperties": false, "required": ["type", "sentAt", "vehicles", "arrivals"],
+      "properties": {
+        "type": { "const": "snapshot" },
+        "sentAt": { "type": "string", "format": "date-time" },
+        "vehicles": { "type": "array", "items": { "$ref": "../events/vehicle-moved.schema.json" } },
+        "arrivals": { "type": "array", "items": { "$ref": "../events/arrivals-predicted.schema.json" } }
+      }
+    },
+    "VehicleUpdate": {
+      "type": "object", "additionalProperties": false, "required": ["type", "vehicle"],
+      "properties": { "type": { "const": "vehicle" }, "vehicle": { "$ref": "../events/vehicle-moved.schema.json" } }
+    },
+    "ArrivalsUpdate": {
+      "type": "object", "additionalProperties": false, "required": ["type", "arrivals"],
+      "properties": { "type": { "const": "arrivals" }, "arrivals": { "$ref": "../events/arrivals-predicted.schema.json" } }
+    },
+    "VehicleGone": {
+      "type": "object", "additionalProperties": false, "required": ["type", "vehicleId"],
+      "properties": { "type": { "const": "vehicle-gone" }, "vehicleId": { "type": "string", "description": "No position for 60 s." } }
+    }
+  }
+}

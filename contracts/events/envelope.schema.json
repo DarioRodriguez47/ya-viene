@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "envelope.schema.json",
+  "title": "EventEnvelope",
+  "description": "Wrapper of every event. Stored as JSON in the `event` field of a Redis stream entry. `id` is deterministic, so redelivery of the same fact yields the same id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "type", "version", "occurredAt", "data"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "type": { "enum": ["position.reported", "vehicle.moved", "arrivals.predicted"] },
+    "version": { "const": 1 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "traceparent": { "type": ["string", "null"] },
+    "data": { "type": "object" }
+  }
+}

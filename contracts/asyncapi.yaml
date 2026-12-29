@@ -1,0 +1,36 @@
+asyncapi: 3.0.0
+info:
+  title: Ya viene events
+  version: 1.0.0
+  description: |
+    Transport: Redis Streams. Each logical channel is split into 8 partitions, `<channel>.{0..7}`,
+    chosen with crc32(vehicleId) % 8, so events of one vehicle stay in order.
+    Delivery is at least once. Consumers must be idempotent on the envelope id or on recordedAt.
+    Each partition is trimmed to about 20 000 entries.
+defaultContentType: application/json
+channels:
+  positionsReported:
+    address: positions.reported.{partition}
+    parameters: { partition: { enum: ['0','1','2','3','4','5','6','7'] } }
+    messages: { positionReported: { $ref: '#/components/messages/PositionReported' } }
+  vehiclesMoved:
+    address: vehicles.moved.{partition}
+    parameters: { partition: { enum: ['0','1','2','3','4','5','6','7'] } }
+    messages: { vehicleMoved: { $ref: '#/components/messages/VehicleMoved' } }
+  arrivalsPredicted:
+    address: arrivals.predicted.{partition}
+    parameters: { partition: { enum: ['0','1','2','3','4','5','6','7'] } }
+    messages: { arrivalsPredicted: { $ref: '#/components/messages/ArrivalsPredicted' } }
+operations:
+  ingestionPublishes: { action: send, channel: { $ref: '#/channels/positionsReported' } }
+  trackingConsumes: { action: receive, channel: { $ref: '#/channels/positionsReported' } }
+  trackingPublishes: { action: send, channel: { $ref: '#/channels/vehiclesMoved' } }
+  arrivalsConsumes: { action: receive, channel: { $ref: '#/channels/vehiclesMoved' } }
+  arrivalsPublishes: { action: send, channel: { $ref: '#/channels/arrivalsPredicted' } }
+  liveConsumesMovements: { action: receive, channel: { $ref: '#/channels/vehiclesMoved' } }
+  liveConsumesArrivals: { action: receive, channel: { $ref: '#/channels/arrivalsPredicted' } }
+components:
+  messages:
+    PositionReported: { payload: { $ref: './events/position-reported.schema.json' } }
+    VehicleMoved: { payload: { $ref: './events/vehicle-moved.schema.json' } }
+    ArrivalsPredicted: { payload: { $ref: './events/arrivals-predicted.schema.json' } }

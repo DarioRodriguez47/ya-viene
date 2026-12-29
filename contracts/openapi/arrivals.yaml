@@ -1,0 +1,29 @@
+openapi: 3.1.0
+info: { title: Arrivals, version: 1.0.0, description: Measured quality of the predictions. Behind the edge at /api/arrivals. }
+paths:
+  /v1/accuracy:
+    get:
+      operationId: getAccuracy
+      description: Compares past predictions with observed arrivals over the last hour, grouped by how far ahead they were made.
+      responses:
+        '200':
+          description: Accuracy report. `buckets` is empty until arrivals are observed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [windowMinutes, observedArrivals, buckets]
+                properties:
+                  windowMinutes: { type: integer }
+                  observedArrivals: { type: integer }
+                  buckets:
+                    type: array
+                    items:
+                      type: object
+                      required: [horizonMinutes, samples, meanAbsoluteErrorSeconds, baselineErrorSeconds, intervalCoverage]
+                      properties:
+                        horizonMinutes: { type: string, enum: ['0-3', '3-10', '10-30'] }
+                        samples: { type: integer }
+                        meanAbsoluteErrorSeconds: { type: number }
+                        baselineErrorSeconds: { type: number, description: Same error for a constant 18 km/h prediction. }
+                        intervalCoverage: { type: number, description: 'Share of arrivals inside [earliestAt, latestAt], 0 to 1. Target 0.8.' }

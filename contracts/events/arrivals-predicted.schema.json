@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "arrivals-predicted.schema.json",
+  "title": "ArrivalsPredicted",
+  "description": "Predicted arrivals of one vehicle at its remaining stops. Producer: arrivals. Consumer: live. Replaces any earlier prediction of the same vehicle. Event id: `arrivals:{vehicleId}:{basedOn epoch ms}`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["vehicleId", "tripId", "lineId", "direction", "basedOn", "arrivals"],
+  "properties": {
+    "vehicleId": { "type": "string" },
+    "tripId": { "type": "string", "format": "uuid" },
+    "lineId": { "type": "string" },
+    "direction": { "enum": ["northbound", "southbound"] },
+    "basedOn": { "type": "string", "format": "date-time", "description": "recordedAt of the position used." },
+    "arrivals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stopId", "earliestAt", "expectedAt", "latestAt"],
+        "properties": {
+          "stopId": { "type": "string" },
+          "earliestAt": { "type": "string", "format": "date-time" },
+          "expectedAt": { "type": "string", "format": "date-time" },
+          "latestAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

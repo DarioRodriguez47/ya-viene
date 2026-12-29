@@ -1,0 +1,42 @@
+openapi: 3.1.0
+info: { title: Live, version: 1.0.0, description: Live state and operations. Behind the edge at /api/live. The WebSocket is described in contracts/websocket. }
+paths:
+  /v1/operations/pipeline:
+    get:
+      operationId: getPipeline
+      responses:
+        '200':
+          description: Current health of the event pipeline
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, activeVehicles, lastMovementAt, consumers, partitions]
+                properties:
+                  status: { type: string, enum: [flowing, delayed, stopped], description: 'stopped: no movement in 10 s. delayed: any lag above 200.' }
+                  activeVehicles: { type: integer, description: Vehicles that moved in the last 60 s. }
+                  lastMovementAt: { type: [string, 'null'], format: date-time }
+                  consumers:
+                    type: array
+                    items:
+                      type: object
+                      required: [group, lag, pending]
+                      properties: { group: { type: string, enum: [tracking, arrivals] }, lag: { type: integer }, pending: { type: integer } }
+                  partitions:
+                    type: array
+                    description: Which tracking worker holds each partition. owner is null between a crash and the takeover.
+                    items:
+                      type: object
+                      required: [partition, owner]
+                      properties: { partition: { type: integer }, owner: { type: [string, 'null'] } }
+  /v1/operations/faults:
+    post:
+      operationId: crashTrackingWorker
+      description: Crashes one tracking worker on purpose. Only when FAULTS_ENABLED is true. One fault every 30 s.
+      responses:
+        '202': { description: Fault requested }
+        '403': { description: Fault injection is disabled, content: { application/problem+json: { schema: { $ref: './problem.yaml#/Problem' } } } }
+        '429':
+          description: A fault was injected less than 30 s ago
+          headers: { Retry-After: { schema: { type: integer } } }
+          content: { application/problem+json: { schema: { $ref: './problem.yaml#/Problem' } } }
