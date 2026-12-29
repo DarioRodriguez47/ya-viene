@@ -1,0 +1,30 @@
+:root {
+  --cielo: #dce9f2;
+  --nube: #ffffff;
+  --asfalto: #1e2d3a;
+  --asfalto-suave: #47596a;
+  --trole: #17694a;
+  --ecovia: #b3142b;
+  --letrero: #ffd400;
+  --linea-gris: #a9bfd0;
+
+  --font-letrero: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --font-texto: "Sofia Sans", system-ui, sans-serif;
+
+  --size-s: 0.875rem;
+  --size-m: 1rem;
+  --size-l: 1.25rem;
+  --size-xl: 1.75rem;
+  --size-2xl: 2.5rem;
+  --size-3xl: 3.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --focus: 3px solid var(--asfalto);
+}
