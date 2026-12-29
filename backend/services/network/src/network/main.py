@@ -1,3 +1,5 @@
+import asyncio
+import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -26,7 +28,16 @@ def build_app(settings: Settings) -> FastAPI:
     return create_app(repository, lifespan=lifespan)
 
 
+async def serve(settings: Settings) -> None:
+    # The pool belongs to the loop that creates it, so the server must run on this same loop.
+    server = uvicorn.Server(
+        uvicorn.Config(build_app(settings), host="0.0.0.0", port=settings.port, access_log=False)
+    )
+    await server.serve()
+    if not server.started:
+        sys.exit("the service could not start")
+
+
 def run() -> None:
-    settings = Settings()
     telemetry.configure("network")
-    uvicorn.run(build_app(settings), host="0.0.0.0", port=settings.port, access_log=False)
+    asyncio.run(serve(Settings()))

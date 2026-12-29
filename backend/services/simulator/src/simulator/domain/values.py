@@ -1,14 +1,12 @@
 from dataclasses import dataclass
 from datetime import datetime
-from enum import StrEnum
 from uuid import UUID
 
+from yaviene_platform.contracts import Direction
 from yaviene_platform.geo import GeoPoint, Polyline
 
-
-class Direction(StrEnum):
-    NORTHBOUND = "northbound"
-    SOUTHBOUND = "southbound"
+# Stops this close to an end of the path are the terminals themselves.
+_TERMINAL_METERS = 30.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,7 +22,10 @@ class Route:
     def halts(self) -> tuple[float, ...]:
         """Where a bus must stop: every intermediate stop and then the terminal."""
         end = self.path.length_meters
-        return (*sorted(stop for stop in self.stop_meters if 0 < stop < end), end)
+        between = (
+            stop for stop in self.stop_meters if _TERMINAL_METERS < stop < end - _TERMINAL_METERS
+        )
+        return (*sorted(between), end)
 
 
 @dataclass(frozen=True, slots=True)

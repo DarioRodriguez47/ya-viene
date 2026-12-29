@@ -89,3 +89,14 @@ def test_an_unknown_route_is_rejected() -> None:
 
     with pytest.raises(UnknownRouteError):
         ArrivalModel([ROUTE]).apply(stray)
+
+
+def test_jitter_backwards_does_not_bring_a_passed_stop_back() -> None:
+    model = ArrivalModel([ROUTE])
+    model.apply(movement(0, 400))
+    model.apply(movement(10, 505))
+
+    step = model.apply(movement(14, 495))
+
+    assert step is not None
+    assert [arrival.stop_id for arrival in step.prediction.arrivals] == ["s2", "s3"]

@@ -2,11 +2,11 @@
 
 ## 1. Base del repositorio
 
-- [ ] 1.1 Crear workspace uv en `backend/`, reglas de ruff, mypy e import-linter, `scripts/checks.mjs`, licencia MIT, CONTRIBUTING y CI; `node scripts/checks.mjs lint` pasa
+- [x] 1.1 Crear workspace uv en `backend/`, reglas de ruff, mypy e import-linter, `scripts/checks.mjs`, licencia MIT, CONTRIBUTING y CI; `node scripts/checks.mjs lint` pasa
   - agente: backend
   - depende de: ninguna
   - historia: H-001
-- [ ] 1.2 Construir `data/network.json` con `data/build_network.py`; sus pruebas verifican longitudes, orden y distancia de paradas
+- [x] 1.2 Construir `data/network.json` con `data/build_network.py`; sus pruebas verifican longitudes, orden y distancia de paradas
   - agente: backend
   - depende de: 1.1
   - historia: H-001, H-002
