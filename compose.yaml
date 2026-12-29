@@ -32,6 +32,22 @@ services:
       start_interval: 1s
     depends_on:
       network: { condition: service_healthy }
+      ingestion: { condition: service_healthy }
+      arrivals: { condition: service_healthy }
+      live: { condition: service_healthy }
+      web: { condition: service_healthy }
+
+  web:
+    build: { context: ., dockerfile: frontend/apps/web/Dockerfile }
+    restart: unless-stopped
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+      start_interval: 1s
 
   network:
     <<: *service
@@ -41,6 +57,66 @@ services:
     healthcheck: *http-health
     depends_on:
       postgres: { condition: service_healthy }
+
+  ingestion:
+    <<: *service
+    build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: ingestion } }
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      DEVICE_KEY: ${DEVICE_KEY:-local-demo-key}
+    healthcheck: *http-health
+    depends_on:
+      redis: { condition: service_healthy }
+
+  tracking:
+    <<: *service
+    build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: tracking } }
+    deploy: { replicas: 2 }
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql://tracking:${TRACKING_DB_PASSWORD:-tracking}@postgres:5432/yaviene
+      NETWORK_URL: http://network:8000
+      FAULTS_ENABLED: "${FAULTS_ENABLED:-true}"
+    depends_on:
+      redis: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      network: { condition: service_healthy }
+
+  arrivals:
+    <<: *service
+    build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: arrivals } }
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql://arrivals:${ARRIVALS_DB_PASSWORD:-arrivals}@postgres:5432/yaviene
+      NETWORK_URL: http://network:8000
+    healthcheck: *http-health
+    depends_on:
+      redis: { condition: service_healthy }
+      postgres: { condition: service_healthy }
+      network: { condition: service_healthy }
+
+  live:
+    <<: *service
+    build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: live } }
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      NETWORK_URL: http://network:8000
+      FAULTS_ENABLED: "${FAULTS_ENABLED:-true}"
+    healthcheck: *http-health
+    depends_on:
+      redis: { condition: service_healthy }
+      network: { condition: service_healthy }
+
+  simulator:
+    <<: *service
+    build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: simulator } }
+    environment:
+      NETWORK_URL: http://network:8000
+      INGESTION_URL: http://ingestion:8000
+      DEVICE_KEY: ${DEVICE_KEY:-local-demo-key}
+    depends_on:
+      network: { condition: service_healthy }
+      ingestion: { condition: service_healthy }
 
   redis:
     image: redis:8-alpine
