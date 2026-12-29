@@ -5,8 +5,13 @@
   "type": "module",
   "exports": { ".": "./src/index.ts" },
   "scripts": {
+    "generate": "node scripts/generate.mjs",
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^15.0.4",
+    "openapi-typescript": "^7.13.0"
   }
 }
