@@ -31,5 +31,5 @@
 /* Old data is marked with a dashed frame, not faded below AA contrast. */
 .live[data-old="true"] {
   outline: 3px dashed var(--asfalto-suave);
-  outline-offset: var(--space-2);
+  outline-offset: var(--space-1);
 }

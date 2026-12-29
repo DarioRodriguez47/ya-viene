@@ -4,15 +4,15 @@
 }
 
 .row {
+  position: relative;
   display: grid;
   overflow: hidden;
   min-height: 3rem;
   align-items: center;
   gap: var(--space-3);
   grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-4);
   border-bottom: 1px solid var(--linea-gris);
-  border-left: 8px solid transparent;
   background: var(--nube);
 }
 
@@ -32,8 +32,13 @@
   font-weight: 600;
 }
 
-.row[data-affected="true"] {
-  border-left-color: var(--ecovia);
+/* Drawn apart from the borders, so the corners of the rows stay square. */
+.row[data-affected="true"]::before {
+  position: absolute;
+  width: 8px;
+  background: var(--ecovia);
+  content: "";
+  inset: 0 auto 0 0;
 }
 
 .row[data-orphan="true"] {

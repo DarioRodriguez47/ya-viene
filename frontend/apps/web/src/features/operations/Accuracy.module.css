@@ -28,6 +28,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+.table tbody th {
+  white-space: nowrap;
+}
+
 .table thead th {
   border-bottom: 3px solid var(--asfalto);
   font-size: var(--size-s);

@@ -27,3 +27,15 @@
   text-decoration-thickness: 3px;
   text-underline-offset: 0.3em;
 }
+
+/* On a phone the statement gets its own row instead of a narrow column. */
+@media (max-width: 60rem) {
+  .header {
+    justify-content: space-between;
+  }
+
+  .disclaimer {
+    flex-basis: 100%;
+    order: 1;
+  }
+}

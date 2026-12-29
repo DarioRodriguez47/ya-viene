@@ -9,7 +9,11 @@ const WORKERS = ["tracking-1", "tracking-2"] as const;
 
 /** A two-worker pipeline: crashing one leaves its partitions without owner until the other takes over. */
 export class FakePipeline {
-  constructor(private readonly cooldownMs = FAULT_COOLDOWN_MS) {}
+  private readonly cooldownMs: number;
+
+  constructor(cooldownMs = FAULT_COOLDOWN_MS) {
+    this.cooldownMs = cooldownMs;
+  }
 
   private faultAt = Number.NEGATIVE_INFINITY;
   private crashed = 1;
