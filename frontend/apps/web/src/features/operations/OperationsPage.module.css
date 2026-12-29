@@ -1,0 +1,35 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.title {
+  font-family: var(--font-letrero);
+  font-size: var(--size-2xl);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.down {
+  padding: var(--space-3) var(--space-4);
+  border-left: 6px solid var(--ecovia);
+  background: var(--nube);
+}
+
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--space-5) var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.live {
+  min-width: 0;
+}
+
+/* Old data is marked with a dashed frame, not faded below AA contrast. */
+.live[data-old="true"] {
+  outline: 3px dashed var(--asfalto-suave);
+  outline-offset: var(--space-2);
+}

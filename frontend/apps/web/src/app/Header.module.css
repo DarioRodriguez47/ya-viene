@@ -22,3 +22,8 @@
 .nav {
   font-weight: 600;
 }
+
+.nav[aria-current="page"] {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+}
