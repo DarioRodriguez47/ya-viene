@@ -45,8 +45,10 @@ services:
   redis:
     image: redis:8-alpine
     restart: unless-stopped
-    mem_limit: 512m
+    mem_limit: 1g
     # Queued events outlive a restart, and Redis never evicts a stream to make room.
+    # Full streams (20 000 entries in 8 partitions of 3 channels) take about 450 MB; past
+    # maxmemory it refuses writes, which ingestion turns into 503, instead of being killed.
     command:
       - redis-server
       - --appendonly
@@ -55,6 +57,8 @@ services:
       - everysec
       - --maxmemory-policy
       - noeviction
+      - --maxmemory
+      - 768mb
     volumes:
       - redis-data:/data
     healthcheck:
