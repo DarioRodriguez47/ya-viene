@@ -1,7 +1,9 @@
 from collections.abc import Callable
+from dataclasses import asdict
 from datetime import datetime, timedelta
 from uuid import UUID
 
+import httpx
 import pytest
 from yaviene_platform.contracts import (
     ArrivalsPredicted,
@@ -12,6 +14,23 @@ from yaviene_platform.contracts import (
     arrivals_predicted_event,
     vehicle_moved_event,
 )
+from yaviene_platform.network import Line
+from yaviene_platform.network_client import NetworkClient
+
+
+@pytest.fixture
+def network_stub() -> NetworkClient:
+    """A network service that knows two lines."""
+    names = ("trole-c1", "ecovia-e1")
+    lines = {name: Line(name, name, name, "trolebus", "S", "N", ()) for name in names}
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        line_id = request.url.path.rsplit("/", 1)[-1]
+        if line_id == "lines":
+            return httpx.Response(200, json=[{"id": name} for name in lines])
+        return httpx.Response(200, json=asdict(lines[line_id]))
+
+    return NetworkClient("http://network", transport=httpx.MockTransport(answer))
 
 
 @pytest.fixture

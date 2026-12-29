@@ -1,15 +1,16 @@
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import APIRouter, FastAPI
 from yaviene_platform.http import install_health, install_problem_handlers
 
-from live.application.hub import LiveHub
-from live.entrypoints.websocket import stream_router
+from live.entrypoints.operations import install_operation_errors
 
 
-def create_app(hub: LiveHub, **options: Any) -> FastAPI:
+def create_app(*routers: APIRouter, **options: Any) -> FastAPI:
     app = FastAPI(title="Live", version="1.0.0", **options)
     install_problem_handlers(app)
+    install_operation_errors(app)
     install_health(app)
-    app.include_router(stream_router(hub))
+    for router in routers:
+        app.include_router(router)
     return app

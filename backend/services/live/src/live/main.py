@@ -13,11 +13,16 @@ from yaviene_platform.clock import SystemClock
 from yaviene_platform.network_client import NetworkClient
 
 from live.application.hub import LiveHub
+from live.application.operations import GetPipeline, RequestFault
 from live.domain.activity import Activity
 from live.entrypoints.events import EventHandler
 from live.entrypoints.http import create_app
+from live.entrypoints.operations import operations_router
+from live.entrypoints.websocket import stream_router
 from live.infrastructure.encoding import JsonMessageEncoder
 from live.infrastructure.event_feed import RedisEventFeed
+from live.infrastructure.fault_switch import RedisFaultSwitch
+from live.infrastructure.pipeline_probe import RedisPipelineProbe
 from live.settings import Settings
 
 _logger = logging.getLogger(__name__)
@@ -29,7 +34,8 @@ def build_app(settings: Settings, network: NetworkClient | None = None) -> FastA
     redis = Redis.from_url(
         settings.redis_url, decode_responses=True, encoding_errors="replace", socket_timeout=5
     )
-    hub = LiveHub(JsonMessageEncoder(), Activity(), clock)
+    activity = Activity()
+    hub = LiveHub(JsonMessageEncoder(), activity, clock)
     feed = RedisEventFeed(redis, EventHandler(hub).handle, clock)
     lines = network or NetworkClient(settings.network_url)
 
@@ -53,7 +59,10 @@ def build_app(settings: Settings, network: NetworkClient | None = None) -> FastA
             await asyncio.gather(*tasks, return_exceptions=True)
             await redis.aclose()
 
-    return create_app(hub, lifespan=lifespan)
+    get_pipeline = GetPipeline(RedisPipelineProbe(redis), activity, clock)
+    request_fault = RequestFault(RedisFaultSwitch(redis), enabled=settings.faults_enabled)
+    operations = operations_router(get_pipeline, request_fault)
+    return create_app(stream_router(hub), operations, lifespan=lifespan)
 
 
 def _exit_on_failure(task: asyncio.Task[None]) -> None:

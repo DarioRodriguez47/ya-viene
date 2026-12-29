@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from live.application.hub import LiveHub
 from live.domain.activity import Activity
 from live.entrypoints.http import create_app
+from live.entrypoints.websocket import stream_router
 from live.infrastructure.encoding import JsonMessageEncoder
 from yaviene_platform.testing import FakeClock
 
@@ -18,7 +19,7 @@ def hub() -> LiveHub:
 
 
 def test_a_client_gets_a_snapshot_and_is_forgotten_when_it_leaves(hub: LiveHub) -> None:
-    with TestClient(create_app(hub)) as client:
+    with TestClient(create_app(stream_router(hub))) as client:
         with client.websocket_connect(f"/v1/lines/{LINE}/stream") as socket:
             assert socket.receive_json()["type"] == "snapshot"
             assert hub.subscriber_count(LINE) == 1
@@ -30,7 +31,7 @@ def test_a_client_gets_a_snapshot_and_is_forgotten_when_it_leaves(hub: LiveHub) 
 
 def test_being_cancelled_while_a_client_leaves_stays_quiet(hub: LiveHub) -> None:
     # The test client cancels the handler right after disconnecting, often in the middle of cleanup.
-    with TestClient(create_app(hub)) as client:
+    with TestClient(create_app(stream_router(hub))) as client:
         for _ in range(100):
             with client.websocket_connect(f"/v1/lines/{LINE}/stream") as socket:
                 socket.receive_json()
@@ -39,7 +40,7 @@ def test_being_cancelled_while_a_client_leaves_stays_quiet(hub: LiveHub) -> None
 
 
 def test_an_unknown_line_is_closed_with_4404(hub: LiveHub) -> None:
-    client = TestClient(create_app(hub))
+    client = TestClient(create_app(stream_router(hub)))
 
     with (
         client.websocket_connect("/v1/lines/nope/stream") as socket,

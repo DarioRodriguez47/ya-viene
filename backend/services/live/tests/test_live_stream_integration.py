@@ -8,12 +8,10 @@ import json
 import socket
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
-from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 import uvicorn
 from jsonschema import Draft202012Validator
@@ -24,7 +22,6 @@ from referencing import Registry, Resource
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed
 from yaviene_platform.contracts import Channel
-from yaviene_platform.network import Line
 from yaviene_platform.network_client import NetworkClient
 from yaviene_platform.publisher import EventPublisher
 
@@ -52,18 +49,6 @@ VALIDATOR = Draft202012Validator(
 )
 
 
-def _network() -> NetworkClient:
-    lines = {name: Line(name, name, name, "trolebus", "S", "N", ()) for name in (LINE, "ecovia-e1")}
-
-    def answer(request: httpx.Request) -> httpx.Response:
-        line_id = request.url.path.rsplit("/", 1)[-1]
-        if line_id == "lines":
-            return httpx.Response(200, json=[{"id": name} for name in lines])
-        return httpx.Response(200, json=asdict(lines[line_id]))
-
-    return NetworkClient("http://network", transport=httpx.MockTransport(answer))
-
-
 class _Server(uvicorn.Server):
     def __init__(self, config: uvicorn.Config) -> None:
         super().__init__(config)
@@ -75,8 +60,8 @@ class _Server(uvicorn.Server):
 
 
 @asynccontextmanager
-async def _serving(redis_url: str) -> AsyncIterator[str]:
-    app = build_app(Settings(redis_url=redis_url, network_url="http://network"), _network())
+async def _serving(redis_url: str, network: NetworkClient) -> AsyncIterator[str]:
+    app = build_app(Settings(redis_url=redis_url, network_url="http://network"), network)
     config = uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning")
     server = _Server(config)
     task = asyncio.create_task(server.serve())
@@ -94,8 +79,8 @@ Serving = Callable[[], AbstractAsyncContextManager[str]]
 
 
 @pytest.fixture
-def serving(redis_url: str, redis_client: Redis) -> Serving:
-    return lambda: _serving(redis_url)
+def serving(redis_url: str, redis_client: Redis, network_stub: NetworkClient) -> Serving:
+    return lambda: _serving(redis_url, network_stub)
 
 
 @pytest.fixture
