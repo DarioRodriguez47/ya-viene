@@ -1,0 +1,80 @@
+[tool.uv.workspace]
+members = ["libs/*", "services/*"]
+
+[tool.uv.sources]
+yaviene-platform = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "yaviene-platform[testing]",
+  "asyncpg-stubs",
+  "import-linter",
+  "jsonschema[format]",
+  "mypy",
+  "pytest",
+  "pytest-asyncio",
+  "pytest-timeout",
+  "pyyaml",
+  "ruff",
+  "types-jsonschema",
+  "types-pyyaml",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RET", "C90", "N", "PT", "ASYNC", "PL", "RUF"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 6
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["PLR2004"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["."]
+exclude = ["(^|/)tests/", "(^|/)conftest\\.py$"]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib --strict-markers"
+testpaths = ["libs", "services", "architecture"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+timeout = 60
+markers = ["integration: needs containers"]
+
+# Layering of each service. A service that does not exist yet is skipped, so listing it
+# here is all it takes; see architecture/service_layers.py.
+[tool.importlinter]
+root_packages = ["yaviene_platform"]
+contract_types = ["service_layers: architecture.service_layers.ServiceLayersContract"]
+
+[[tool.importlinter.contracts]]
+name = "tracking layers"
+type = "service_layers"
+service = "tracking"
+
+[[tool.importlinter.contracts]]
+name = "arrivals layers"
+type = "service_layers"
+service = "arrivals"
+
+[[tool.importlinter.contracts]]
+name = "live layers"
+type = "service_layers"
+service = "live"
+
+[[tool.importlinter.contracts]]
+name = "ingestion layers"
+type = "service_layers"
+service = "ingestion"
+
+[[tool.importlinter.contracts]]
+name = "network layers"
+type = "service_layers"
+service = "network"
