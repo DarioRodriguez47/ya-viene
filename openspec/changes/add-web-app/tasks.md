@@ -28,7 +28,7 @@
 
 ## 3. Calidad
 
-- [ ] 3.1 Añadir Playwright con axe en escritorio y móvil, Dockerfile y servicio en Caddy; todo en verde y la página abre en `localhost:8080`
+- [x] 3.1 Añadir Playwright con axe en escritorio y móvil, Dockerfile y servicio en Caddy; todo en verde y la página abre en `localhost:8080`
   - agente: frontend
   - depende de: 2.2, 2.3
   - historia: H-005
