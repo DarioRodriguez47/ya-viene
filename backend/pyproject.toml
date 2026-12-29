@@ -83,3 +83,8 @@ service = "ingestion"
 name = "network layers"
 type = "service_layers"
 service = "network"
+
+[[tool.importlinter.contracts]]
+name = "simulator layers"
+type = "service_layers"
+service = "simulator"
