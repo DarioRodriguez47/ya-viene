@@ -40,6 +40,9 @@ class LinePath:
         if before <= max(0.0, window.from_meters):
             return best
         earlier = self._polyline.nearest(point, window.from_meters, before)
+        # Closest at the cut means the distance is still falling towards `best`: the same stretch.
+        if math.isclose(earlier.progress_meters, before):
+            return best
         if earlier.offset_meters - best.offset_meters > self._policy.tie_margin_meters:
             return best
         return earlier
