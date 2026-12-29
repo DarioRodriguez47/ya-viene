@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Ya viene",
+    "slug": "ya-viene",
+    "scheme": "yaviene",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-location",
+        { "locationWhenInUsePermission": "Ya viene usa tu ubicación para mostrarte las paradas cercanas." }
+      ]
+    ],
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}
