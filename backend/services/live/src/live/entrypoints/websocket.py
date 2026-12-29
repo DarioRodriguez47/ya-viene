@@ -4,6 +4,7 @@ import asyncio
 from contextlib import suppress
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from opentelemetry import metrics
 
 from live.application.hub import LiveHub, UnknownLineError
 from live.application.subscription import Subscription
@@ -13,9 +14,12 @@ TOO_SLOW = 1013
 # A client that is not reading also delays the close frame; after this it is abandoned.
 CLOSE_TIMEOUT_SECONDS = 30.0
 
+_clients = metrics.get_meter(__name__).create_up_down_counter("live.clients", unit="{client}")
+
 
 def stream_router(hub: LiveHub) -> APIRouter:
     router = APIRouter()
+    _clients.add(0)
 
     @router.websocket("/v1/lines/{line_id}/stream")
     async def stream(websocket: WebSocket, line_id: str) -> None:
@@ -25,9 +29,11 @@ def stream_router(hub: LiveHub) -> APIRouter:
         except UnknownLineError:
             await websocket.close(UNKNOWN_LINE)
             return
+        _clients.add(1)
         try:
             await _serve(websocket, subscription)
         finally:
+            _clients.add(-1)
             hub.unsubscribe(subscription)
 
     return router

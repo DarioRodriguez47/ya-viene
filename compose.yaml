@@ -1,11 +1,24 @@
 # Local demo: docker compose up --build --wait, then http://localhost:8080
 # The default credentials only protect containers on this machine; override them in .env.
+# With traces, metrics and a Grafana dashboard on http://localhost:3300:
+#   docker compose --env-file infra/observability.env up --build --wait
 name: yaviene
 
 x-service: &service
   init: true
   restart: unless-stopped
   mem_limit: 256m
+
+# An empty endpoint turns telemetry off. The sampler variables are the standard OpenTelemetry ones.
+x-telemetry: &telemetry
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  OTEL_TRACES_SAMPLER: ${OTEL_TRACES_SAMPLER:-parentbased_always_on}
+  OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1.0}
+  OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-5000}
+
+# Waits for the collector only when its profile is on, so that early exports are not refused.
+x-collector: &collector
+  lgtm: { condition: service_healthy, required: false }
 
 x-http-health: &http-health
   test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
@@ -53,6 +66,7 @@ services:
     <<: *service
     build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: network } }
     environment:
+      <<: *telemetry
       DATABASE_URL: postgresql://network:${NETWORK_DB_PASSWORD:-network}@postgres:5432/yaviene
     healthcheck: *http-health
     depends_on:
@@ -62,10 +76,12 @@ services:
     <<: *service
     build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: ingestion } }
     environment:
+      <<: *telemetry
       REDIS_URL: redis://redis:6379/0
       DEVICE_KEY: ${DEVICE_KEY:-local-demo-key}
     healthcheck: *http-health
     depends_on:
+      <<: *collector
       redis: { condition: service_healthy }
 
   tracking:
@@ -73,11 +89,13 @@ services:
     build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: tracking } }
     deploy: { replicas: 2 }
     environment:
+      <<: *telemetry
       REDIS_URL: redis://redis:6379/0
       DATABASE_URL: postgresql://tracking:${TRACKING_DB_PASSWORD:-tracking}@postgres:5432/yaviene
       NETWORK_URL: http://network:8000
       FAULTS_ENABLED: "${FAULTS_ENABLED:-true}"
     depends_on:
+      <<: *collector
       redis: { condition: service_healthy }
       postgres: { condition: service_healthy }
       network: { condition: service_healthy }
@@ -86,11 +104,13 @@ services:
     <<: *service
     build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: arrivals } }
     environment:
+      <<: *telemetry
       REDIS_URL: redis://redis:6379/0
       DATABASE_URL: postgresql://arrivals:${ARRIVALS_DB_PASSWORD:-arrivals}@postgres:5432/yaviene
       NETWORK_URL: http://network:8000
     healthcheck: *http-health
     depends_on:
+      <<: *collector
       redis: { condition: service_healthy }
       postgres: { condition: service_healthy }
       network: { condition: service_healthy }
@@ -99,11 +119,13 @@ services:
     <<: *service
     build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: live } }
     environment:
+      <<: *telemetry
       REDIS_URL: redis://redis:6379/0
       NETWORK_URL: http://network:8000
       FAULTS_ENABLED: "${FAULTS_ENABLED:-true}"
     healthcheck: *http-health
     depends_on:
+      <<: *collector
       redis: { condition: service_healthy }
       network: { condition: service_healthy }
 
@@ -111,12 +133,32 @@ services:
     <<: *service
     build: { context: ., dockerfile: backend/Dockerfile, args: { SERVICE: simulator } }
     environment:
+      <<: *telemetry
       NETWORK_URL: http://network:8000
       INGESTION_URL: http://ingestion:8000
       DEVICE_KEY: ${DEVICE_KEY:-local-demo-key}
     depends_on:
       network: { condition: service_healthy }
       ingestion: { condition: service_healthy }
+
+  # Collector, Tempo, Prometheus and Grafana in one container.
+  lgtm:
+    image: grafana/otel-lgtm:0.44.0
+    profiles: [observability]
+    restart: unless-stopped
+    mem_limit: 1536m
+    # Grafana lets anyone in as administrator, so it is published to this machine only.
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3300}:3000"]
+    volumes:
+      - ./infra/grafana/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/yaviene.yaml:ro
+      - ./infra/grafana/dashboards:/otel-lgtm/yaviene-dashboards:ro
+    healthcheck:
+      test: ["CMD", "/otel-lgtm/docker/healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+      start_interval: 2s
 
   redis:
     image: redis:8-alpine

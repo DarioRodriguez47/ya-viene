@@ -3,10 +3,11 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, FastAPI, Header, Request, Response
 from fastapi.responses import JSONResponse
-from opentelemetry import trace
+from opentelemetry import metrics, trace
 from pydantic import ValidationError
 from yaviene_platform.http import (
     PROBLEM_MEDIA_TYPE,
+    SERVICE_TELEMETRY,
     Problem,
     install_health,
     install_problem_handlers,
@@ -15,6 +16,7 @@ from yaviene_platform.http import (
 from ingestion.application.report_positions import ReportPositions
 from ingestion.domain.errors import BacklogSaturatedError, QueueUnavailableError
 from ingestion.entrypoints.bodies import BatchBody, ReceiptBody, describe, split_batch
+from ingestion.entrypoints.metrics import PositionCounter
 
 RETRY_AFTER_SECONDS = 2
 
@@ -24,16 +26,17 @@ DeviceKey = Annotated[str | None, Header(alias="X-Device-Key")]
 
 
 def create_app(report: ReportPositions, device_key: str, **options: Any) -> FastAPI:
-    app = FastAPI(title="Ingestion", version="1.0.0", **options)
+    app = FastAPI(title="Ingestion", version="1.0.0", telemetry=SERVICE_TELEMETRY, **options)
     install_problem_handlers(app)
     install_health(app)
     app.add_exception_handler(BacklogSaturatedError, _retry_later)
     app.add_exception_handler(QueueUnavailableError, _retry_later)
-    app.include_router(_router(report, device_key.encode()))
+    counter = PositionCounter(metrics.get_meter("ingestion"))
+    app.include_router(_router(report, device_key.encode(), counter))
     return app
 
 
-def _router(report: ReportPositions, device_key: bytes) -> APIRouter:
+def _router(report: ReportPositions, device_key: bytes, counter: PositionCounter) -> APIRouter:
     router = APIRouter(prefix="/v1")
 
     @router.post("/positions", status_code=202)
@@ -44,6 +47,7 @@ def _router(report: ReportPositions, device_key: bytes) -> APIRouter:
             batch = _parse(await request.body())
             accepted, rejected = split_batch(batch.positions)
             await report(accepted)
+            counter.add(accepted=len(accepted), rejected=len(rejected))
         receipt = ReceiptBody(accepted=len(accepted), rejected=rejected)
         return Response(receipt.model_dump_json(), status_code=202, media_type="application/json")
 

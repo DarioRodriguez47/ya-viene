@@ -1,7 +1,8 @@
 """OpenTelemetry setup and trace propagation through event envelopes."""
 
 import os
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 
 from opentelemetry import metrics, trace
 from opentelemetry.context import Context
@@ -21,9 +22,14 @@ ENDPOINT_VARIABLE = "OTEL_EXPORTER_OTLP_ENDPOINT"
 _propagator = TraceContextTextMapPropagator()
 
 
+def enabled() -> bool:
+    """An empty endpoint counts as none, so that Compose can always pass the variable."""
+    return bool(os.environ.get(ENDPOINT_VARIABLE))
+
+
 def configure(service_name: str) -> None:
     """Export traces and metrics, only when a collector endpoint is configured."""
-    if not os.environ.get(ENDPOINT_VARIABLE):
+    if not enabled():
         return
     resource = Resource.create({SERVICE_NAME: service_name})
     tracer_provider = TracerProvider(resource=resource)
@@ -40,6 +46,40 @@ def inject_traceparent[T: VehicleData](event: Event[T]) -> Event[T]:
     if event.traceparent or "traceparent" not in carrier:
         return event
     return event.model_copy(update={"traceparent": carrier["traceparent"]})
+
+
+@contextmanager
+def position_spans[T: VehicleData](
+    tracer: trace.Tracer, name: str, events: Sequence[Event[T]]
+) -> Iterator[list[Event[T]]]:
+    """Give each event derived from a traced one its own span, so that every hop shows in it.
+
+    The events returned carry the context of those spans. An event without a trace is returned
+    as it is, which is all of them when telemetry is off.
+    """
+    spans: list[trace.Span] = []
+    try:
+        yield [_continue_trace(tracer, name, event, spans) for event in events]
+    finally:
+        for span in spans:
+            span.end()
+
+
+def _continue_trace[T: VehicleData](
+    tracer: trace.Tracer, name: str, event: Event[T], spans: list[trace.Span]
+) -> Event[T]:
+    if not event.traceparent:
+        return event
+    span = tracer.start_span(
+        name,
+        context=extract_context(event),
+        kind=trace.SpanKind.PRODUCER,
+        attributes={"vehicle.id": event.data.vehicle_id},
+    )
+    spans.append(span)
+    carrier: dict[str, str] = {}
+    _propagator.inject(carrier, context=trace.set_span_in_context(span))
+    return event.model_copy(update={"traceparent": carrier.get("traceparent", event.traceparent)})
 
 
 def extract_context[T: VehicleData](event: Event[T]) -> Context:
