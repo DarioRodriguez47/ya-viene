@@ -6,18 +6,18 @@
   - agente: frontend
   - depende de: ninguna
   - historia: H-001
-- [ ] 1.2 Implementar `@yaviene/client` con tipos generados; pruebas de reducer, reconexión y diferencia de reloj
+- [x] 1.2 Implementar `@yaviene/client` con tipos generados; pruebas de reducer, reconexión y diferencia de reloj
   - agente: frontend
   - depende de: 1.1
   - historia: H-001, H-003
 
 ## 2. Pantallas
 
-- [ ] 2.1 Implementar elección de línea y sentido, hilo y trazado; pruebas de URL compartida y teclado
+- [x] 2.1 Implementar elección de línea y sentido, hilo y trazado; pruebas de URL compartida y teclado
   - agente: frontend
   - depende de: 1.2
   - historia: H-001, H-005
-- [ ] 2.2 Implementar llegadas y estado de conexión; pruebas de rango, Llegando, sin buses y desconexión
+- [x] 2.2 Implementar llegadas y estado de conexión; pruebas de rango, Llegando, sin buses y desconexión
   - agente: frontend
   - depende de: 2.1
   - historia: H-002, H-003
