@@ -14,7 +14,7 @@
   - agente: backend
   - depende de: ninguna
   - historia: H-004
-- [ ] 1.4 Añadir control de compatibilidad de contratos a CI; su prueba quita un campo obligatorio y falla
+- [x] 1.4 Añadir control de compatibilidad de contratos a CI; su prueba quita un campo obligatorio y falla
   - agente: backend
   - depende de: ninguna
   - historia: H-005

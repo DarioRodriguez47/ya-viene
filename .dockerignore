@@ -1,0 +1,20 @@
+# Only what an image needs reaches the build context.
+*
+!backend
+!contracts
+!data/network.json
+!frontend
+**/.venv
+**/node_modules
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/.hypothesis
+**/.expo
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/.env*
+backend/**/tests

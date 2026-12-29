@@ -1729,19 +1729,29 @@ name = "yaviene-simulator"
 version = "0.1.0"
 source = { editable = "services/simulator" }
 dependencies = [
+    { name = "httpx" },
+    { name = "pydantic-settings" },
     { name = "yaviene-platform" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "yaviene-platform", editable = "libs/platform" }]
+requires-dist = [
+    { name = "httpx" },
+    { name = "pydantic-settings" },
+    { name = "yaviene-platform", editable = "libs/platform" },
+]
 
 [[package]]
 name = "yaviene-tracking"
 version = "0.1.0"
 source = { editable = "services/tracking" }
 dependencies = [
+    { name = "pydantic-settings" },
     { name = "yaviene-platform" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "yaviene-platform", editable = "libs/platform" }]
+requires-dist = [
+    { name = "pydantic-settings" },
+    { name = "yaviene-platform", editable = "libs/platform" },
+]
