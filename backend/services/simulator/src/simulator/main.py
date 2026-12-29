@@ -1,8 +1,7 @@
-import asyncio
 import logging
 
 import httpx
-from yaviene_platform import telemetry
+from yaviene_platform import runtime, telemetry
 from yaviene_platform.clock import SystemClock
 from yaviene_platform.network_client import NetworkClient
 
@@ -47,4 +46,4 @@ def run() -> None:
     # One line per posted batch would bury the warnings.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     telemetry.configure("simulator")
-    asyncio.run(serve(settings))
+    runtime.run(serve(settings))

@@ -12,7 +12,7 @@ import httpx
 import uvicorn
 from fastapi import FastAPI
 from redis.asyncio import Redis
-from yaviene_platform import telemetry
+from yaviene_platform import runtime, telemetry
 from yaviene_platform.clock import Clock, SystemClock
 from yaviene_platform.consumer import PartitionedConsumer
 from yaviene_platform.contracts import Channel, VehicleMoved
@@ -100,4 +100,4 @@ async def serve(settings: Settings) -> None:
 
 def run() -> None:
     telemetry.configure("arrivals")
-    asyncio.run(serve(Settings()))
+    runtime.run(serve(Settings()))

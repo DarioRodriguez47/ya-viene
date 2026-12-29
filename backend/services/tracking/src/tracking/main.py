@@ -10,7 +10,7 @@ import asyncpg
 from opentelemetry import metrics
 from opentelemetry.metrics import Meter
 from redis.asyncio import Redis
-from yaviene_platform import telemetry
+from yaviene_platform import runtime, telemetry
 from yaviene_platform.clock import Clock, SystemClock
 from yaviene_platform.consumer import PartitionedConsumer
 from yaviene_platform.contracts import Channel
@@ -78,4 +78,4 @@ async def _serve_until_terminated(settings: Settings) -> None:
 def run() -> None:
     logging.basicConfig(level=logging.INFO)
     telemetry.configure(GROUP)
-    asyncio.run(_serve_until_terminated(Settings()))
+    runtime.run(_serve_until_terminated(Settings()))

@@ -73,6 +73,7 @@ def test_a_new_trip_starts_over() -> None:
 
     assert step is not None
     assert step.crossings == ()
+    assert step.prediction is not None
     assert len(step.prediction.arrivals) == 3
 
 
@@ -96,7 +97,8 @@ def test_jitter_backwards_does_not_bring_a_passed_stop_back() -> None:
     model.apply(movement(0, 400))
     model.apply(movement(10, 505))
 
-    step = model.apply(movement(14, 495))
+    step = model.apply(movement(16, 495))
 
     assert step is not None
+    assert step.prediction is not None
     assert [arrival.stop_id for arrival in step.prediction.arrivals] == ["s2", "s3"]

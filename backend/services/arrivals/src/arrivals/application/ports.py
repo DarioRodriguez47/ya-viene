@@ -24,7 +24,7 @@ class Changes:
     observations: list[Observation] = field(default_factory=list)
 
     def add(self, step: Step) -> None:
-        self.trips[step.prediction.movement.vehicle_id] = step.state
+        self.trips[step.vehicle_id] = step.state
         self.segments.update(step.segments)
         self.factors.update(step.factors)
         self.records.extend(step.records)

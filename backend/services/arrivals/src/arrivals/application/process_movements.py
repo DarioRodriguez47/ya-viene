@@ -47,7 +47,7 @@ class ProcessMovements:
             if step is None:
                 continue
             changes.add(step)
-            if step.publish:
+            if step.prediction:
                 predicted.append(_predicted_event(step.prediction, event.traceparent))
         if not changes.trips:
             return

@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager, suppress
 import uvicorn
 from fastapi import FastAPI
 from redis.asyncio import BlockingConnectionPool, Redis
-from yaviene_platform import telemetry
+from yaviene_platform import runtime, telemetry
 from yaviene_platform.clock import SystemClock
 
 from ingestion.application.backlog import BacklogMonitor
@@ -59,4 +59,4 @@ async def serve(settings: Settings) -> None:
 
 def run() -> None:
     telemetry.configure("ingestion")
-    asyncio.run(serve(Settings()))
+    runtime.run(serve(Settings()))

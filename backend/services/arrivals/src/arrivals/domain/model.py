@@ -17,8 +17,9 @@ from arrivals.domain.trip import Crossing, SegmentRun, TripState
 class Step:
     """What one movement taught the model and what it now predicts."""
 
-    prediction: Prediction
-    publish: bool
+    vehicle_id: str
+    # Only when it is time to publish one: predicting is most of the work of a movement.
+    prediction: Prediction | None
     crossings: tuple[Crossing, ...]
     outcomes: tuple[Outcome, ...]
     # The rest is what changed, so that it can be saved.
@@ -60,14 +61,12 @@ class ArrivalModel:
             for crossing in crossings
         )
         outcomes = self._measure(observations)
-        # From the furthest point reached: GPS jitter must not bring a passed stop back.
-        furthest = replace(movement, progress_meters=advanced.progress_meters)
-        prediction = self._predictor.predict(route, furthest)
+        prediction = self._predict(route, movement, advanced) if publish else None
         # Only what gets published is worth measuring.
-        records = self._pending.remember(records_of(route, prediction)) if publish else ()
+        records = self._pending.remember(records_of(route, prediction)) if prediction else ()
         return Step(
+            movement.vehicle_id,
             prediction,
-            publish,
             crossings,
             outcomes,
             advanced,
@@ -75,6 +74,12 @@ class ArrivalModel:
             {outcome.horizon: self._calibration.factor(outcome.horizon) for outcome in outcomes},
             records,
             observations,
+        )
+
+    def _predict(self, route: Route, movement: Movement, state: TripState) -> Prediction:
+        # From the furthest point reached: GPS jitter must not bring a passed stop back.
+        return self._predictor.predict(
+            route, replace(movement, progress_meters=state.progress_meters)
         )
 
     def _route(self, movement: Movement) -> Route:

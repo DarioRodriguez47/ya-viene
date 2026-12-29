@@ -12,7 +12,8 @@ dependencies = [
   "opentelemetry-exporter-otlp-proto-http",
   "opentelemetry-sdk",
   "pydantic>=2.11",
-  "redis>=5.2",
+  "redis[hiredis]>=5.2",
+  "uvloop; sys_platform != 'win32'",
 ]
 
 [project.optional-dependencies]

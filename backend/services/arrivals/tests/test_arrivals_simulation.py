@@ -49,8 +49,10 @@ def test_model_beats_the_constant_speed_baseline(seed: int) -> None:
 
 
 def test_every_range_is_ordered_and_never_narrows_with_distance() -> None:
-    for step in run(1):
-        arrivals = step.prediction.arrivals
+    predictions = [step.prediction for step in run(1) if step.prediction]
+    assert predictions
+    for prediction in predictions:
+        arrivals = prediction.arrivals
         assert all(a.earliest_at <= a.expected_at <= a.latest_at for a in arrivals)
         for near, far in pairwise(arrivals):
             assert near.expected_at < far.expected_at

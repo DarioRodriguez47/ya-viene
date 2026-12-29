@@ -1,4 +1,3 @@
-import asyncio
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -6,7 +5,7 @@ from contextlib import asynccontextmanager
 import asyncpg
 import uvicorn
 from fastapi import FastAPI
-from yaviene_platform import telemetry
+from yaviene_platform import runtime, telemetry
 
 from network.entrypoints.http import create_app
 from network.infrastructure.data_file import read_lines
@@ -40,4 +39,4 @@ async def serve(settings: Settings) -> None:
 
 def run() -> None:
     telemetry.configure("network")
-    asyncio.run(serve(Settings()))
+    runtime.run(serve(Settings()))

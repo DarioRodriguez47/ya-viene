@@ -9,7 +9,7 @@ import uvicorn
 from fastapi import FastAPI
 from opentelemetry import metrics
 from redis.asyncio import Redis
-from yaviene_platform import telemetry
+from yaviene_platform import runtime, telemetry
 from yaviene_platform.clock import SystemClock
 from yaviene_platform.network_client import NetworkClient
 
@@ -92,4 +92,4 @@ async def serve(settings: Settings) -> None:
 def run() -> None:
     logging.basicConfig(level=logging.INFO)
     telemetry.configure("live")
-    asyncio.run(serve(Settings()))
+    runtime.run(serve(Settings()))
