@@ -23,3 +23,11 @@
 {"ts":"2026-12-29T22:42:06.186Z","change":"add-position-pipeline","event":"task_done","task":"1.4","agente":"backend"}
 {"ts":"2026-12-29T22:42:43.209Z","change":"add-platform-foundation","event":"task_done","task":"3.2","agente":"backend"}
 {"ts":"2026-12-29T22:43:40.197Z","change":"add-observability-and-load","event":"task_done","task":"1.3","agente":"backend"}
+{"ts":"2026-12-29T22:43:59.445Z","change":"add-web-app","event":"task_done","task":"1.2","agente":"frontend"}
+{"ts":"2026-12-29T22:45:27.966Z","change":"add-web-app","event":"task_done","task":"2.1","agente":"frontend"}
+{"ts":"2026-12-29T22:45:33.678Z","change":"add-arrivals-and-live","event":"task_done","task":"1.1","agente":"backend"}
+{"ts":"2026-12-29T22:47:15.228Z","change":"add-web-app","event":"task_done","task":"2.2","agente":"frontend"}
+{"ts":"2026-12-29T22:47:25.382Z","change":"add-arrivals-and-live","event":"task_done","task":"1.2","agente":"backend"}
+{"ts":"2026-12-29T22:48:42.746Z","change":"add-arrivals-and-live","event":"task_done","task":"2.1","agente":"backend"}
+{"ts":"2026-12-29T22:50:26.966Z","change":"add-arrivals-and-live","event":"task_done","task":"2.2","agente":"backend"}
+{"ts":"2026-12-29T22:51:55.087Z","change":"add-web-app","event":"task_done","task":"2.3","agente":"frontend"}

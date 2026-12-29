@@ -21,7 +21,7 @@
   - agente: frontend
   - depende de: 2.1
   - historia: H-002, H-003
-- [ ] 2.3 Implementar operación; pruebas de recuperación, 429 y API caída
+- [x] 2.3 Implementar operación; pruebas de recuperación, 429 y API caída
   - agente: frontend
   - depende de: 1.2
   - historia: H-004
