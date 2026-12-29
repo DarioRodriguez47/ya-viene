@@ -2,7 +2,7 @@ from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import datetime
 from random import Random
-from uuid import NAMESPACE_OID, UUID, uuid5
+from uuid import UUID
 
 from simulator.domain.clock import Clock
 from simulator.domain.speed import SpeedProfile
@@ -95,7 +95,8 @@ class VirtualBus:
     def _new_trip_id(self, at: datetime) -> UUID:
         # Never from the seed alone: a restarted simulator would resume old trips from behind,
         # and tracking does not let a trip go backwards.
-        return uuid5(NAMESPACE_OID, f"{self._vehicle_id}:{at.isoformat()}")
+        departure = Random(f"{self._vehicle_id}:{at.isoformat()}")
+        return UUID(int=departure.getrandbits(128), version=4)
 
     def _report(self, at: datetime) -> PositionReport:
         route = self._current.route
