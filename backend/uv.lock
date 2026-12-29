@@ -9,6 +9,7 @@ resolution-markers = [
 [manifest]
 members = [
     "yaviene-arrivals",
+    "yaviene-ingestion",
     "yaviene-live",
     "yaviene-network",
     "yaviene-platform",
@@ -1653,6 +1654,23 @@ wheels = [
 name = "yaviene-arrivals"
 version = "0.1.0"
 source = { editable = "services/arrivals" }
+
+[[package]]
+name = "yaviene-ingestion"
+version = "0.1.0"
+source = { editable = "services/ingestion" }
+dependencies = [
+    { name = "pydantic-settings" },
+    { name = "uvicorn" },
+    { name = "yaviene-platform" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pydantic-settings" },
+    { name = "uvicorn" },
+    { name = "yaviene-platform", editable = "libs/platform" },
+]
 
 [[package]]
 name = "yaviene-live"
