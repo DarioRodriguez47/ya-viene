@@ -12,6 +12,7 @@ export type LineSummary = Network["schemas"]["LineSummary"];
 export type Line = Network["schemas"]["Line"];
 export type LineDirection = Network["schemas"]["Direction"];
 export type Stop = Network["schemas"]["Stop"];
+export type NearbyStop = Network["schemas"]["NearbyStop"];
 
 export type Pipeline =
   LivePaths["/v1/operations/pipeline"]["get"]["responses"][200]["content"]["application/json"];

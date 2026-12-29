@@ -12,6 +12,12 @@ function staleness({ connection, updatedAt, clockOffsetMs }: FeedState): string 
   return connection === "reconnecting" ? `Sin conexión. ${at}` : at;
 }
 
+/** Why there is no range to show. */
+function nothingComing({ connection, updatedAt }: FeedState): string {
+  if (updatedAt === null) return "Sin datos de buses";
+  return connection === "live" ? "Ningún bus en camino" : "Sin llegadas vigentes";
+}
+
 interface SavedRowProps {
   readonly stop: SavedStop;
   readonly visible: boolean;
@@ -22,8 +28,8 @@ export function SavedRow({ stop, visible, onPress }: SavedRowProps) {
   const feed = useLineFeed(stop.lineId, visible);
   const now = useNow();
   const [next] = arrivalsForStop(feed.data, stop.stopId, now + feed.clockOffsetMs);
-  const range = next ? formatRange(next) : "Sin datos de buses";
-  const spoken = next ? `próximo bus ${speakRange(next)}` : "sin datos de buses";
+  const range = next ? formatRange(next) : nothingComing(feed);
+  const spoken = next ? `próximo bus ${speakRange(next)}` : range.toLowerCase();
   const note = staleness(feed);
   const label = [
     `${stop.name}, línea ${stop.lineCode} hacia ${stop.destination}`,

@@ -22,7 +22,10 @@ afterEach(() => {
 const stopScreen = (visible = true) => (
   <StopScreen lineId="trole-c1" stopId={VILLAFLORA} visible={visible} />
 );
-const home = <SavedScreen visible onOpenStop={() => undefined} />;
+const nothing = () => undefined;
+const home = (
+  <SavedScreen visible onOpenStop={nothing} onNearby={nothing} onLines={nothing} />
+);
 
 /** What the phone holds after using the app `ageSeconds` ago. */
 const usedBefore = (ageSeconds: number, ranges: [number, number][]) => {
@@ -120,6 +123,18 @@ it("shows saved stops with the time of their data when there is no signal", asyn
 
   expect(screen.getByText("4 a 6 min")).toBeOnTheScreen();
   expect(screen.getByText("Sin conexión. Datos de las 13:57")).toBeOnTheScreen();
+});
+
+it("says on a saved stop whether no bus is coming or the stored ones have passed", async () => {
+  const server = fakeServer({ store: usedBefore(3_600, [[60, 120]]) });
+  await server.services.saved.toggle(savedStop(VILLAFLORA, "Villaflora"));
+  await renderWith(server, home);
+  await wait(0);
+  expect(screen.getByText("Sin llegadas vigentes")).toBeOnTheScreen();
+
+  await server.send(snapshot([]));
+
+  expect(screen.getByText("Ningún bus en camino")).toBeOnTheScreen();
 });
 
 it("never shows expired arrivals, not even from the phone", async () => {

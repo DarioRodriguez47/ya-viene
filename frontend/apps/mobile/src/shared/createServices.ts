@@ -8,6 +8,7 @@ import {
 } from "@yaviene/client";
 import { Catalog } from "./catalog";
 import { LineFeeds } from "./feeds";
+import type { Locator } from "./locator";
 import { SavedStops } from "./savedStops";
 import type { Services } from "./services";
 import type { KeyValueStore } from "./storage";
@@ -28,18 +29,23 @@ const timedFetch: Fetch = async (url, init) => {
 interface Outside {
   readonly serverUrl: string;
   readonly store: KeyValueStore;
+  readonly locator: Locator;
   readonly fetch?: Fetch;
   readonly openSocket?: OpenSocket;
 }
 
 export function createServices(outside: Outside): Services {
-  const { serverUrl, store, fetch: request = timedFetch } = outside;
+  const { serverUrl, store, locator, fetch: request = timedFetch } = outside;
   const openSocket = outside.openSocket ?? webSocketOpener((url) => new WebSocket(url));
   const base = serverUrl.replace(/\/+$/, "");
   const socketBase = `${base.replace(/^http/, "ws")}/api/live`;
 
+  const network = new NetworkApi(new HttpClient(`${base}/api/network`, request));
+
   return {
-    catalog: new Catalog(new NetworkApi(new HttpClient(`${base}/api/network`, request)), store),
+    network,
+    locator,
+    catalog: new Catalog(network, store),
     saved: new SavedStops(store),
     feeds: new LineFeeds(
       (lineId) =>

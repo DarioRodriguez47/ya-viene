@@ -6,12 +6,14 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { asyncStorageStore } from "../shared/asyncStorageStore";
 import { createServices } from "../shared/createServices";
+import { expoLocator } from "../shared/expoLocator";
 import { ServicesProvider } from "../shared/services";
 import { color, font, size } from "../shared/tokens";
 
 const services = createServices({
   serverUrl: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8080",
   store: asyncStorageStore,
+  locator: expoLocator,
 });
 
 export default function RootLayout() {
@@ -36,6 +38,9 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ title: "Ya viene" }} />
+        <Stack.Screen name="nearby" options={{ title: "Cerca" }} />
+        <Stack.Screen name="lines/index" options={{ title: "Líneas" }} />
+        <Stack.Screen name="lines/[lineId]" options={{ title: "Línea" }} />
         <Stack.Screen name="stops/[stopId]" options={{ title: "Parada" }} />
       </Stack>
     </ServicesProvider>

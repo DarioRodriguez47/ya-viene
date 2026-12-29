@@ -1,4 +1,4 @@
-import type { AccuracyReport, Line, LineSummary, Pipeline } from "../types";
+import type { AccuracyReport, Line, LineSummary, NearbyStop, Pipeline } from "../types";
 import type { HttpClient } from "./http";
 
 export class NetworkApi {
@@ -10,6 +10,11 @@ export class NetworkApi {
 
   getLine(lineId: string): Promise<Line> {
     return this.http.get(`/v1/lines/${encodeURIComponent(lineId)}`);
+  }
+
+  /** Ordered by distance, within the contract's default radius. */
+  findNearbyStops(latitude: number, longitude: number): Promise<NearbyStop[]> {
+    return this.http.get(`/v1/stops/nearby?latitude=${latitude}&longitude=${longitude}`);
   }
 }
 

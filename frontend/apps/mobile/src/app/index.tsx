@@ -9,6 +9,8 @@ export default function Home() {
       onOpenStop={({ lineId, stopId }) =>
         router.push({ pathname: "/stops/[stopId]", params: { stopId, lineId } })
       }
+      onNearby={() => router.push("/nearby")}
+      onLines={() => router.push("/lines")}
     />
   );
 }

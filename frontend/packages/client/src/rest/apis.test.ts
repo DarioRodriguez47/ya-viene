@@ -26,12 +26,14 @@ describe("REST clients", () => {
     const { http, calls } = client(response(200, []));
     await new NetworkApi(http).listLines();
     await new NetworkApi(http).getLine("trole c1");
+    await new NetworkApi(http).findNearbyStops(-0.25, -78.5);
     await new ArrivalsApi(http).getAccuracy();
     await new OperationsApi(http).getPipeline();
     await new OperationsApi(http).crashTrackingWorker();
     expect(calls).toEqual([
       "GET /api/v1/lines",
       "GET /api/v1/lines/trole%20c1",
+      "GET /api/v1/stops/nearby?latitude=-0.25&longitude=-78.5",
       "GET /api/v1/accuracy",
       "GET /api/v1/operations/pipeline",
       "POST /api/v1/operations/faults",

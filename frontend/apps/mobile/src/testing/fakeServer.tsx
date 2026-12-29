@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { AppState, type AppStateStatus } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { createServices } from "../shared/createServices";
+import type { Locator } from "../shared/locator";
 import { ServicesProvider } from "../shared/services";
 import type { KeyValueStore } from "../shared/storage";
 import { LINE } from "./fixtures";
@@ -15,9 +16,16 @@ interface FakeSocket {
   closed: boolean;
 }
 
+interface Options {
+  readonly online?: boolean;
+  readonly store?: KeyValueStore;
+  readonly locator?: Locator;
+}
+
 /** The back end as the app sees it: REST answers and sockets the test drives by hand. */
-export function fakeServer(options: { online?: boolean; store?: KeyValueStore } = {}) {
+export function fakeServer(options: Options = {}) {
   const { online = true, store = memoryStore() } = options;
+  const locator = options.locator ?? { locate: async () => ({ kind: "denied" as const }) };
   const sockets: FakeSocket[] = [];
   const requests: string[] = [];
   const answers: Record<string, unknown> = {
@@ -28,6 +36,7 @@ export function fakeServer(options: { online?: boolean; store?: KeyValueStore } 
   const services = createServices({
     serverUrl: "http://ya.test/",
     store,
+    locator,
     fetch: async (url) => {
       requests.push(url);
       if (!online) throw new TypeError("Network request failed");
