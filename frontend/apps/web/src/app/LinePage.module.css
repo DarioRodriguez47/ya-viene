@@ -1,0 +1,53 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+
+.toolbar > nav {
+  min-width: 0;
+}
+
+.board {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  gap: var(--space-5);
+  grid-template-areas: "thread map arrivals";
+  grid-template-columns: minmax(18rem, 23rem) minmax(12rem, 1fr) minmax(20rem, 27rem);
+  grid-template-rows: minmax(38rem, calc(100dvh - 13rem));
+}
+
+.thread,
+.map,
+.arrivals {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+.thread {
+  grid-area: thread;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.map {
+  grid-area: map;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.arrivals {
+  align-content: start;
+  grid-area: arrivals;
+}
+
+@media (max-width: 60rem) {
+  .board {
+    gap: var(--space-4);
+    grid-template-areas: "arrivals" "thread" "map";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 32rem 30rem;
+  }
+}
