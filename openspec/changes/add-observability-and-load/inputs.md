@@ -33,6 +33,33 @@ Feature: Evaluar el proyecto rápido
     Then lo levanta con un comando y entiende las decisiones
 ```
 
+### H-004 Operar sin perder datos
+```gherkin
+Feature: Operar sin perder datos
+  Scenario: Reinicio y eventos apartados
+    Given eventos pendientes y eventos apartados por error
+    When Redis se reinicia o corrijo la causa del error
+    Then los pendientes se procesan y puedo reenviar los apartados
+```
+
+### H-005 Cambiar contratos sin romper
+```gherkin
+Feature: Cambiar contratos sin romper
+  Scenario: Cambio incompatible
+    Given un contrato publicado
+    When alguien quita un campo obligatorio
+    Then la integración continua rechaza el cambio
+```
+
+### H-006 Evaluar el criterio de arquitectura
+```gherkin
+Feature: Evaluar el criterio de arquitectura
+  Scenario: Lectura de un entrevistador
+    Given un entrevistador con cinco minutos
+    When abre el caso de estudio
+    Then entiende el problema, las decisiones, sus costos y la evidencia medida
+```
+
 ## Contratos OpenAPI y arquitectura del BFF
 
 Sin contratos nuevos.
