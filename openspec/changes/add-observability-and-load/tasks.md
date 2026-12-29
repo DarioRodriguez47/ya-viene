@@ -10,10 +10,18 @@
   - agente: backend
   - depende de: ninguna
   - historia: H-002
+- [ ] 1.3 Añadir persistencia de Redis y reenvío de eventos apartados; pruebas de integración de reinicio y de reenvío
+  - agente: backend
+  - depende de: ninguna
+  - historia: H-004
+- [ ] 1.4 Añadir control de compatibilidad de contratos a CI; su prueba quita un campo obligatorio y falla
+  - agente: backend
+  - depende de: ninguna
+  - historia: H-005
 
 ## 2. Presentar
 
-- [ ] 2.1 Escribir README con capturas, arranque en un comando, decisiones, resultados y límites; un clon limpio arranca siguiéndolo
+- [ ] 2.1 Escribir `docs/production.md` y README con capturas, arranque en un comando, decisiones, resultados y límites; un clon limpio arranca siguiéndolo
   - agente: backend
-  - depende de: 1.1, 1.2
+  - depende de: 1.1, 1.2, 1.3, 1.4
   - historia: H-003

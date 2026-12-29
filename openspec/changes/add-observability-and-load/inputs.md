@@ -33,6 +33,24 @@ Feature: Evaluar el proyecto rápido
     Then lo levanta con un comando y entiende las decisiones
 ```
 
+### H-004 Operar sin perder datos
+```gherkin
+Feature: Operar sin perder datos
+  Scenario: Reinicio y eventos apartados
+    Given eventos pendientes y eventos apartados por error
+    When Redis se reinicia o corrijo la causa del error
+    Then los pendientes se procesan y puedo reenviar los apartados
+```
+
+### H-005 Cambiar contratos sin romper
+```gherkin
+Feature: Cambiar contratos sin romper
+  Scenario: Cambio incompatible
+    Given un contrato publicado
+    When alguien quita un campo obligatorio
+    Then la integración continua rechaza el cambio
+```
+
 ## Contratos OpenAPI y arquitectura del BFF
 
 Sin contratos nuevos.
