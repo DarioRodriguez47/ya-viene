@@ -12,6 +12,7 @@ export const baseConfig = tseslint.config(
       "no-nested-ternary": "error",
       "no-else-return": ["error", { allowElseIf: false }],
       "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
     },
   },
 );

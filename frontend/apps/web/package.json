@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "fake": "node --experimental-strip-types fake-server/server.ts",
+    "dev:fake": "node scripts/dev-fake.mjs",
+    "fixture": "node fake-server/build-fixture.mjs"
   },
   "dependencies": {
     "@fontsource/sofia-sans": "^5.2.8",
@@ -30,6 +33,12 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.0.1",
     "jsdom": "^26.1.0",
-    "vite": "^7.2.0"
+    "vite": "^7.2.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "@types/ws": "^8.18.1",
+    "ws": "^8.18.3",
+    "@playwright/test": "^1.57.0",
+    "@axe-core/playwright": "^4.11.0"
   }
 }

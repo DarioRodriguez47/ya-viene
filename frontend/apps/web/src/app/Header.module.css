@@ -1,0 +1,24 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-5);
+}
+
+.brand {
+  font-family: var(--font-letrero);
+  font-size: var(--size-2xl);
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.disclaimer {
+  flex: 1;
+  color: var(--asfalto-suave);
+  font-size: var(--size-s);
+}
+
+.nav {
+  font-weight: 600;
+}

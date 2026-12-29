@@ -1,0 +1,45 @@
+.switch {
+  display: flex;
+  align-items: center;
+  border: 0;
+}
+
+.legend {
+  float: left;
+  margin-right: var(--space-3);
+  font-weight: 600;
+}
+
+.option {
+  position: relative;
+  cursor: pointer;
+}
+
+.radio {
+  position: absolute;
+  opacity: 0;
+}
+
+.word {
+  display: block;
+  min-width: 4.5rem;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--asfalto);
+  background: var(--nube);
+  font-weight: 600;
+  text-align: center;
+}
+
+.option + .option .word {
+  border-left-width: 0;
+}
+
+.radio:checked + .word {
+  background: var(--asfalto);
+  color: var(--nube);
+}
+
+.radio:focus-visible + .word {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
