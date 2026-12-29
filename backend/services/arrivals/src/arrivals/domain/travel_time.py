@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from arrivals.domain.route import Route, RouteKey
@@ -30,12 +31,13 @@ class TravelTime:
 class SegmentTimes:
     """Travel time of every segment, falling back to the documented default."""
 
-    def __init__(self) -> None:
-        self._times: dict[tuple[RouteKey, int], TravelTime] = {}
+    def __init__(self, known: Mapping[tuple[RouteKey, int], TravelTime] | None = None) -> None:
+        self._times = dict(known or {})
 
     def of(self, route: Route, index: int) -> TravelTime:
         known = self._times.get((route.key, index))
         return known or TravelTime.initial(route.segment_meters(index))
 
-    def observe(self, route: Route, index: int, seconds: float) -> None:
-        self._times[route.key, index] = self.of(route, index).observe(seconds)
+    def observe(self, route: Route, index: int, seconds: float) -> TravelTime:
+        updated = self._times[route.key, index] = self.of(route, index).observe(seconds)
+        return updated

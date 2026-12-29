@@ -3,7 +3,10 @@ name = "yaviene-arrivals"
 version = "0.1.0"
 description = "Predicts arrival ranges and measures them"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = ["yaviene-platform", "pydantic-settings", "uvicorn"]
+
+[tool.uv.sources]
+yaviene-platform = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

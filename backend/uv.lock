@@ -1653,6 +1653,18 @@ wheels = [
 name = "yaviene-arrivals"
 version = "0.1.0"
 source = { editable = "services/arrivals" }
+dependencies = [
+    { name = "pydantic-settings" },
+    { name = "uvicorn" },
+    { name = "yaviene-platform" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pydantic-settings" },
+    { name = "uvicorn" },
+    { name = "yaviene-platform", editable = "libs/platform" },
+]
 
 [[package]]
 name = "yaviene-live"
