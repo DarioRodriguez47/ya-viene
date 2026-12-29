@@ -5,7 +5,6 @@ from itertools import pairwise
 from statistics import fmean
 
 import pytest
-
 from arrivals.domain import calibration
 from arrivals.domain.horizon import Horizon
 from arrivals.domain.measurement import HorizonAccuracy, Outcome, summarize

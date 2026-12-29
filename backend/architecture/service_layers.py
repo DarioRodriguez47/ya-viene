@@ -13,7 +13,7 @@ from importlinter.contracts.forbidden import ForbiddenContract
 from importlinter.contracts.layers import LayersContract
 
 PLATFORM = "yaviene_platform"
-PURE_PLATFORM_MODULES = frozenset({"clock", "contracts", "network"})
+PURE_PLATFORM_MODULES = frozenset({"clock", "contracts", "geo", "network"})
 FRAMEWORKS = (
     "asyncpg",
     "fastapi",

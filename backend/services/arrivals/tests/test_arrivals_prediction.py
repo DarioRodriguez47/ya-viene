@@ -1,7 +1,6 @@
 from datetime import timedelta
 
 import pytest
-
 from arrivals.domain.calibration import MAX_FACTOR, MIN_FACTOR, Calibration
 from arrivals.domain.horizon import Horizon
 from arrivals.domain.prediction import Arrival, Predictor

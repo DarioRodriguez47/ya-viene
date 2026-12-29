@@ -1,7 +1,6 @@
 from uuid import UUID
 
 import pytest
-
 from arrivals.domain.errors import UnknownRouteError
 from arrivals.domain.horizon import Horizon
 from arrivals.domain.measurement import Outcome, PendingPredictions, PredictionRecord, summarize
