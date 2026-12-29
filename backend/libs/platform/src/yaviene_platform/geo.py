@@ -39,11 +39,13 @@ class _Segment:
     start_meters: float
     length_meters: float
 
-    def closest(self, x: float, y: float) -> tuple[float, float]:
-        """Squared distance to (x, y) and progress of the closest spot."""
+    def closest(self, x: float, y: float, low: float, high: float) -> tuple[float, float]:
+        """Squared distance to (x, y) and progress of the closest spot from low to high."""
         squared = self.length_meters * self.length_meters
         along = ((x - self.x) * self.dx + (y - self.y) * self.dy) / squared
-        along = min(1.0, max(0.0, along))
+        first = max(0.0, (low - self.start_meters) / self.length_meters)
+        final = min(1.0, (high - self.start_meters) / self.length_meters)
+        along = min(final, max(first, along))
         gap_x = x - self.x - along * self.dx
         gap_y = y - self.y - along * self.dy
         return gap_x * gap_x + gap_y * gap_y, self.start_meters + along * self.length_meters
@@ -84,11 +86,15 @@ class Polyline:
     def nearest(
         self, point: GeoPoint, from_meters: float = 0.0, to_meters: float = math.inf
     ) -> Projection:
-        """Closest spot among the segments that overlap the given stretch."""
+        """Closest spot within the given stretch of the path."""
         x, y = self._local(point)
-        first = self._index_at(from_meters)
-        end = max(first + 1, bisect_left(self._starts, to_meters))
-        squared, progress = min(segment.closest(x, y) for segment in self._segments[first:end])
+        low = min(self._length, max(0.0, from_meters))
+        high = min(self._length, max(low, to_meters))
+        first = self._index_at(low)
+        end = max(first + 1, bisect_left(self._starts, high))
+        squared, progress = min(
+            segment.closest(x, y, low, high) for segment in self._segments[first:end]
+        )
         return Projection(progress, math.sqrt(squared))
 
     def _index_at(self, progress_meters: float) -> int:

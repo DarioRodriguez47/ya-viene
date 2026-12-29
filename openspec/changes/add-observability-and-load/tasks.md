@@ -10,11 +10,11 @@
   - agente: backend
   - depende de: ninguna
   - historia: H-002
-- [ ] 1.3 Añadir persistencia de Redis y reenvío de eventos apartados; pruebas de integración de reinicio y de reenvío
+- [x] 1.3 Añadir persistencia de Redis y reenvío de eventos apartados; pruebas de integración de reinicio y de reenvío
   - agente: backend
   - depende de: ninguna
   - historia: H-004
-- [ ] 1.4 Añadir control de compatibilidad de contratos a CI; su prueba quita un campo obligatorio y falla
+- [x] 1.4 Añadir control de compatibilidad de contratos a CI; su prueba quita un campo obligatorio y falla
   - agente: backend
   - depende de: ninguna
   - historia: H-005

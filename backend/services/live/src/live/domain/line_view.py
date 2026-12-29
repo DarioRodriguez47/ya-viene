@@ -23,14 +23,18 @@ class LineView:
         self._arrivals.drop_expired(now)
         return self._positions.drop_expired(now)
 
-    def snapshot(self, now: datetime) -> Snapshot:
-        """Arrivals are included only for a visible vehicle still on the same trip.
+    def visible_arrivals(self, vehicle_id: str, now: datetime) -> VehicleArrivals | None:
+        """Arrivals are shown only for a visible vehicle still on the same trip.
 
         Both streams are replayed independently, so arrivals may be known before the position.
         """
+        vehicle = self._positions.get(vehicle_id, now)
+        arrivals = self._arrivals.get(vehicle_id, now)
+        if vehicle is None or arrivals is None or arrivals.trip_id != vehicle.trip_id:
+            return None
+        return arrivals
+
+    def snapshot(self, now: datetime) -> Snapshot:
         vehicles = self._positions.current(now)
-        trips = {(vehicle.vehicle_id, vehicle.trip_id) for vehicle in vehicles}
-        arrivals = tuple(
-            item for item in self._arrivals.current(now) if (item.vehicle_id, item.trip_id) in trips
-        )
-        return Snapshot(now, vehicles, arrivals)
+        visible = (self.visible_arrivals(vehicle.vehicle_id, now) for vehicle in vehicles)
+        return Snapshot(now, vehicles, tuple(item for item in visible if item is not None))

@@ -1,10 +1,12 @@
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
 from itertools import pairwise
 from uuid import UUID
 
 from arrivals.domain.movement import Movement
 from arrivals.domain.route import Route
+
+PUBLISH_EVERY = timedelta(seconds=5)
 
 
 @dataclass(frozen=True, slots=True)
@@ -29,6 +31,7 @@ class TripState:
     at: datetime
     progress_meters: float
     last_crossing: Crossing | None = None
+    published_at: datetime | None = None
 
     @classmethod
     def starting(cls, movement: Movement) -> "TripState":
@@ -45,7 +48,19 @@ class TripState:
             for index in route.reached(self.progress_meters, progress)
         )
         last = crossings[-1] if crossings else self.last_crossing
-        return TripState(self.trip_id, movement.recorded_at, progress, last), crossings
+        advanced = replace(
+            self, at=movement.recorded_at, progress_meters=progress, last_crossing=last
+        )
+        return advanced, crossings
+
+    def is_publication_due(self, *, crossed: bool) -> bool:
+        """A new stop is news at once; otherwise every few seconds is enough."""
+        if crossed or self.published_at is None:
+            return True
+        return self.at - self.published_at >= PUBLISH_EVERY
+
+    def published(self) -> "TripState":
+        return replace(self, published_at=self.at)
 
     def runs(self, crossings: tuple[Crossing, ...]) -> tuple[SegmentRun, ...]:
         """Segments completed by `crossings`, given the crossing that came before them."""

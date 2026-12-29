@@ -2,7 +2,8 @@
 name = "yaviene-tracking"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = ["yaviene-platform"]
+description = "Turns GPS reports into progress along each line"
+dependencies = ["yaviene-platform", "pydantic-settings"]
 
 [tool.uv.sources]
 yaviene-platform = { workspace = true }

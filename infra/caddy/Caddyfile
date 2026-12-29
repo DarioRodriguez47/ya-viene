@@ -1,0 +1,35 @@
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	encode zstd gzip
+
+	handle_path /api/network/* {
+		reverse_proxy network:8000
+	}
+
+	handle_path /api/ingestion/* {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy ingestion:8000
+	}
+
+	handle_path /api/arrivals/* {
+		reverse_proxy arrivals:8000
+	}
+
+	handle_path /api/live/* {
+		reverse_proxy live:8000
+	}
+
+	handle /api/* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}

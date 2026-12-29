@@ -110,6 +110,16 @@ def test_different_seeds_give_different_reports() -> None:
     assert run(7) != run(8)
 
 
+def test_a_restart_with_the_same_seed_starts_new_trips() -> None:
+    clock = TickingClock()
+    before = create_fleet([LINE], CLEAN, 1, clock).tick(clock)
+    clock.pass_seconds(60)
+
+    after = create_fleet([LINE], CLEAN, 1, clock).tick(clock)
+
+    assert not {report.trip_id for report in before} & {report.trip_id for report in after}
+
+
 def test_fleet_has_eight_buses_in_each_direction() -> None:
     clock = TickingClock()
 

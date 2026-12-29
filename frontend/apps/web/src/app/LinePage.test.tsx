@@ -18,6 +18,8 @@ describe("choosing line, direction and stop", () => {
     await stopRadio("El Labrador");
     await user.tab();
     await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Operación" }));
+    await user.tab();
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("radio", { name: "norte" }));
     let guard = 10;
