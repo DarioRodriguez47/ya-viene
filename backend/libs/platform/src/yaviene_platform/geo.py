@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 _METERS_PER_DEGREE = math.radians(6_371_008.8)
+MIN_POINTS = 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,7 +56,7 @@ class Polyline:
 
     def __init__(self, points: Sequence[GeoPoint]) -> None:
         distinct = [point for i, point in enumerate(points) if i == 0 or point != points[i - 1]]
-        if len(distinct) < 2:
+        if len(distinct) < MIN_POINTS:
             raise ValueError("a path needs at least two distinct points")
         self._origin = distinct[0]
         self._east_scale = _METERS_PER_DEGREE * math.cos(math.radians(self._origin.latitude))

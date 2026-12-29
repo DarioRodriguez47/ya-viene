@@ -1,0 +1,63 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { snapshot, VILLAFLORA } from "../testing/fixtures";
+import { renderApp } from "../testing/renderApp";
+
+const stopRadio = (name: string) => screen.findByRole("radio", { name });
+
+describe("choosing line, direction and stop", () => {
+  it("opens a shared link with the same selection", async () => {
+    renderApp({ url: "/linea/trole-c1?sentido=sur&parada=trole-c1:southbound:villaflora" });
+    expect((await stopRadio("Villaflora") as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole("radio", { name: "sur" }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByRole("link", { name: /C1 El Recreo/ }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("keeps the selection in the URL, using the keyboard only", async () => {
+    const { user, location } = renderApp({ url: "/linea/trole-c1" });
+    await stopRadio("El Labrador");
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "norte" }));
+    let guard = 10;
+    while (!(document.activeElement as HTMLInputElement).value.includes(":") && guard--) await user.tab();
+    await user.keyboard(" ");
+    await user.keyboard("{ArrowDown}");
+    expect(location()).toBe(`/linea/trole-c1?sentido=norte&parada=${encodeURIComponent(VILLAFLORA)}`);
+  });
+
+  it("keeps the same stop name when the direction changes", async () => {
+    const { user, location } = renderApp({ url: `/linea/trole-c1?parada=${VILLAFLORA}` });
+    await stopRadio("Villaflora");
+    await user.click(screen.getByRole("radio", { name: "sur" }));
+    expect(location()).toContain("sentido=sur&parada=trole-c1%3Asouthbound%3Avillaflora");
+  });
+
+  it("lists stops with north on top and draws the buses heading that way", async () => {
+    const { socket } = renderApp();
+    await stopRadio("Villaflora");
+    socket.send(snapshot([[240, 360]]));
+    const thread = screen.getByRole("group", { name: "Paradas, de norte a sur" });
+    const names = within(thread).getAllByRole("radio").map((radio) => radio.parentElement?.textContent);
+    expect(names).toEqual(["El Labrador", "Villaflora", "El Recreo"]);
+    expect(within(thread).getAllByTestId("thread-bus")).toHaveLength(1);
+    expect(within(thread).getByText(/Hay buses cerca de/)).toBeTruthy();
+  });
+
+  it("states that buses are simulated and credits OpenStreetMap", () => {
+    renderApp();
+    expect(screen.getByText(/Buses simulados.*© OpenStreetMap contributors/)).toBeTruthy();
+  });
+
+  it("says when a line does not exist", async () => {
+    renderApp({ url: "/linea/nada" });
+    await waitFor(() => expect(screen.getByText("No encontramos esa línea.")).toBeTruthy());
+  });
+
+  it("says when the API is down", async () => {
+    const down = async () => Promise.reject(new Error("down"));
+    renderApp({ services: { network: { listLines: down, getLine: down } } });
+    expect(await screen.findByText("No pudimos cargar las líneas.")).toBeTruthy();
+  });
+});
