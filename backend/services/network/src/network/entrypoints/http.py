@@ -3,7 +3,12 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, FastAPI, Header, Query, Response
 from pydantic import TypeAdapter
-from yaviene_platform.http import Problem, install_health, install_problem_handlers
+from yaviene_platform.http import (
+    SERVICE_TELEMETRY,
+    Problem,
+    install_health,
+    install_problem_handlers,
+)
 from yaviene_platform.network import Line
 
 from network.application.ports import NetworkRepository
@@ -22,7 +27,7 @@ IfNoneMatch = Annotated[str | None, Header()]
 
 
 def create_app(repository: NetworkRepository, **options: Any) -> FastAPI:
-    app = FastAPI(title="Network", version="1.0.0", **options)
+    app = FastAPI(title="Network", version="1.0.0", telemetry=SERVICE_TELEMETRY, **options)
     install_problem_handlers(app)
     install_health(app)
     app.include_router(_router(repository))

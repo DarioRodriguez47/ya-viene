@@ -3,8 +3,9 @@
 import logging
 from collections.abc import Callable
 
-from opentelemetry import trace
+from opentelemetry import metrics, trace
 from pydantic import ValidationError
+from yaviene_platform.clock import Clock, SystemClock
 from yaviene_platform.contracts import (
     ArrivalsPredicted,
     Channel,
@@ -20,11 +21,18 @@ from live.domain.values import Arrival, Direction, VehicleArrivals, VehiclePosit
 
 _logger = logging.getLogger(__name__)
 _tracer = trace.get_tracer(__name__)
+_delay = metrics.get_meter(__name__).create_histogram(
+    "live.delay",
+    unit="s",
+    description="From the moment a bus recorded a position until live shows it",
+    explicit_bucket_boundaries_advisory=[0.05, 0.1, 0.25, 0.5, 0.75, 1, 2, 5, 10, 30],
+)
 
 
 class EventHandler:
-    def __init__(self, hub: LiveHub) -> None:
+    def __init__(self, hub: LiveHub, clock: Clock | None = None) -> None:
         self._hub = hub
+        self._clock = clock or SystemClock()
         self._appliers: dict[Channel, Callable[[Event[VehicleData]], None]] = {
             Channel.VEHICLES_MOVED: self._move,
             Channel.ARRIVALS_PREDICTED: self._predict,
@@ -45,6 +53,7 @@ class EventHandler:
     def _move(self, event: Event[VehicleData]) -> None:
         assert isinstance(event.data, VehicleMoved)
         self._hub.move(_position(event.data))
+        _delay.record((self._clock.now() - event.data.recorded_at).total_seconds())
 
     def _predict(self, event: Event[VehicleData]) -> None:
         assert isinstance(event.data, ArrivalsPredicted)

@@ -3,3 +3,8 @@ packages:
   - apps/*
 onlyBuiltDependencies:
   - esbuild
+# node-linker=hoisted would otherwise leave two Reacts side by side and break hooks in the web
+# tests. React Native needs this exact version, so the whole workspace uses it.
+overrides:
+  react: 19.3.0
+  react-dom: 19.3.0

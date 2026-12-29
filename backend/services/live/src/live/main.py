@@ -7,13 +7,14 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
+from opentelemetry import metrics
 from redis.asyncio import Redis
 from yaviene_platform import telemetry
 from yaviene_platform.clock import SystemClock
 from yaviene_platform.network_client import NetworkClient
 
 from live.application.hub import LiveHub
-from live.application.operations import GetPipeline, RequestFault
+from live.application.operations import CONSUMERS, GetPipeline, RequestFault
 from live.domain.activity import Activity
 from live.entrypoints.events import EventHandler
 from live.entrypoints.http import create_app
@@ -22,6 +23,7 @@ from live.entrypoints.websocket import stream_router
 from live.infrastructure.encoding import JsonMessageEncoder
 from live.infrastructure.event_feed import RedisEventFeed
 from live.infrastructure.fault_switch import RedisFaultSwitch
+from live.infrastructure.lag_metrics import ConsumerLagGauge
 from live.infrastructure.pipeline_probe import RedisPipelineProbe
 from live.settings import Settings
 
@@ -36,7 +38,9 @@ def build_app(settings: Settings, network: NetworkClient | None = None) -> FastA
     )
     activity = Activity()
     hub = LiveHub(JsonMessageEncoder(), activity, clock)
-    feed = RedisEventFeed(redis, EventHandler(hub).handle, clock)
+    feed = RedisEventFeed(redis, EventHandler(hub, clock).handle, clock)
+    probe = RedisPipelineProbe(redis)
+    lag = ConsumerLagGauge(probe, CONSUMERS, metrics.get_meter("live"))
     lines = network or NetworkClient(settings.network_url)
 
     @asynccontextmanager
@@ -47,6 +51,8 @@ def build_app(settings: Settings, network: NetworkClient | None = None) -> FastA
             asyncio.create_task(feed.run(caught_up)),
             asyncio.create_task(hub.expire_forever()),
         ]
+        if telemetry.enabled():
+            tasks.append(asyncio.create_task(lag.run(clock)))
         for task in tasks:
             task.add_done_callback(_exit_on_failure)
         try:
@@ -59,7 +65,7 @@ def build_app(settings: Settings, network: NetworkClient | None = None) -> FastA
             await asyncio.gather(*tasks, return_exceptions=True)
             await redis.aclose()
 
-    get_pipeline = GetPipeline(RedisPipelineProbe(redis), activity, clock)
+    get_pipeline = GetPipeline(probe, activity, clock)
     request_fault = RequestFault(RedisFaultSwitch(redis), enabled=settings.faults_enabled)
     operations = operations_router(get_pipeline, request_fault)
     return create_app(stream_router(hub), operations, lifespan=lifespan)

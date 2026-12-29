@@ -2,7 +2,7 @@
 
 ## 1. Servicios
 
-- [ ] 1.1 Implementar `ingestion`; pruebas de cada escenario y del OpenAPI con Redis real
+- [x] 1.1 Implementar `ingestion`; pruebas de cada escenario y del OpenAPI con Redis real
   - agente: backend
   - depende de: ninguna
   - historia: H-001, H-002
@@ -21,7 +21,7 @@
 
 ## 2. Integración
 
-- [ ] 2.1 Añadir los servicios a Compose; con todo levantado, `vehicles.moved.*` recibe eventos de las 3 líneas y sobrevive a un fallo
+- [x] 2.1 Añadir los servicios a Compose; con todo levantado, `vehicles.moved.*` recibe eventos de las 3 líneas y sobrevive a un fallo
   - agente: backend
   - depende de: 1.1, 1.3, 1.4
   - historia: H-003, H-004, H-005

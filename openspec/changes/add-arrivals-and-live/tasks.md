@@ -24,7 +24,7 @@
 
 ## 3. Integración
 
-- [ ] 3.1 Añadir servicios a Compose y Caddy; un cliente WebSocket por `localhost:8080` recibe snapshot, vehículos y llegadas
+- [x] 3.1 Añadir servicios a Compose y Caddy; un cliente WebSocket por `localhost:8080` recibe snapshot, vehículos y llegadas
   - agente: backend
   - depende de: 1.2, 2.2
   - historia: H-001, H-003, H-004

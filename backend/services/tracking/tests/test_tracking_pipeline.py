@@ -153,7 +153,9 @@ async def test_the_event_id_is_deterministic_and_the_trace_is_propagated(
 
     (event,) = await published(tracking.redis)
     assert event.id == f"moved:{incoming.id}"
-    assert event.traceparent == trace
+    # Its own span, when telemetry is on, but always the same trace.
+    assert event.traceparent is not None
+    assert event.traceparent.split("-")[1] == trace.split("-")[1]
 
 
 async def test_a_duplicate_changes_the_state_once(tracking: Tracking) -> None:

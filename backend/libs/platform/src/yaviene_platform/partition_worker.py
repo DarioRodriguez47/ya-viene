@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
-from opentelemetry import trace
+from opentelemetry import metrics, trace
 from pydantic import ValidationError
 
 from yaviene_platform.clock import Clock
@@ -16,6 +16,12 @@ from yaviene_platform.telemetry import span_links
 
 _logger = logging.getLogger(__name__)
 _tracer = trace.get_tracer(__name__)
+_batch_duration = metrics.get_meter(__name__).create_histogram(
+    "consumer.batch.duration",
+    unit="s",
+    description="Time to handle one batch, failed attempts included",
+    explicit_bucket_boundaries_advisory=[0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
+)
 
 
 class BatchHandler[T: VehicleData](Protocol):
@@ -97,4 +103,12 @@ class PartitionWorker[T: VehicleData]:
         with _tracer.start_as_current_span(
             f"consume {self._channel}", kind=trace.SpanKind.CONSUMER, links=span_links(events)
         ):
+            await self._handle_timed(events)
+
+    async def _handle_timed(self, events: Sequence[Event[T]]) -> None:
+        started = self._clock.now()
+        try:
             await self._handler.handle(events)
+        finally:
+            elapsed = (self._clock.now() - started).total_seconds()
+            _batch_duration.record(elapsed, {"channel": self._channel.value})

@@ -1,13 +1,17 @@
 """Errors as application/problem+json (RFC 9457) and the health endpoint."""
 
+from collections.abc import MutableMapping
 from http import HTTPStatus
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.telemetry import TelemetryConfig
 from starlette.exceptions import HTTPException
 
 PROBLEM_MEDIA_TYPE = "application/problem+json"
+HEALTH_PATH = "/health"
 
 
 class Problem(Exception):  # noqa: N818 - the name of the RFC 9457 document it becomes
@@ -31,8 +35,16 @@ def install_problem_handlers(app: FastAPI) -> None:
     app.add_exception_handler(HTTPException, _on_http_error)
 
 
+def _is_probe(scope: MutableMapping[str, Any]) -> bool:
+    return bool(scope.get("path") == HEALTH_PATH)
+
+
+# Probes arrive every few seconds and would bury the traces and request metrics worth reading.
+SERVICE_TELEMETRY: TelemetryConfig = {"exclude": _is_probe}
+
+
 def install_health(app: FastAPI) -> None:
-    app.add_api_route("/health", _health, methods=["GET"], include_in_schema=False)
+    app.add_api_route(HEALTH_PATH, _health, methods=["GET"], include_in_schema=False)
 
 
 async def _health() -> dict[str, str]:
