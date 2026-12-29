@@ -35,3 +35,6 @@
 {"ts":"2026-12-29T22:55:31.823Z","change":"add-position-pipeline","event":"task_done","task":"2.1","agente":"backend"}
 {"ts":"2026-12-29T22:56:53.980Z","change":"add-arrivals-and-live","event":"task_done","task":"3.1","agente":"backend"}
 {"ts":"2026-12-29T22:59:26.784Z","change":"add-web-app","event":"task_done","task":"3.1","agente":"frontend"}
+{"ts":"2026-12-29T23:09:03.449Z","change":"add-mobile-app","event":"task_done","task":"1.1","agente":"mobile"}
+{"ts":"2026-12-29T23:11:32.434Z","change":"add-mobile-app","event":"task_done","task":"1.2","agente":"mobile"}
+{"ts":"2026-12-29T23:13:31.692Z","change":"add-mobile-app","event":"task_done","task":"1.3","agente":"mobile"}
