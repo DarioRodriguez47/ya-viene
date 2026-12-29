@@ -73,14 +73,22 @@ class PendingPredictions:
     def __init__(self) -> None:
         self._trips: dict[UUID, dict[str, dict[Horizon, PredictionRecord]]] = {}
 
-    def remember(self, records: Iterable[PredictionRecord]) -> None:
+    def remember(self, records: Iterable[PredictionRecord]) -> tuple[PredictionRecord, ...]:
+        """Returns the ones kept, those that were the first of their kind."""
+        kept: list[PredictionRecord] = []
         for record in records:
             stops = self._trips.setdefault(record.trip_id, {})
-            stops.setdefault(record.arrival.stop_id, {}).setdefault(record.horizon, record)
+            horizons = stops.setdefault(record.arrival.stop_id, {})
+            if record.horizon not in horizons:
+                horizons[record.horizon] = record
+                kept.append(record)
+        return tuple(kept)
 
     def resolve(self, trip_id: UUID, stop_id: str, observed_at: datetime) -> tuple[Outcome, ...]:
         waiting = self._trips.get(trip_id, {}).pop(stop_id, {})
-        return tuple(record.observe(observed_at) for record in waiting.values())
+        return tuple(
+            waiting[horizon].observe(observed_at) for horizon in Horizon if horizon in waiting
+        )
 
     def forget(self, trip_id: UUID) -> None:
         """Drops what a finished trip will never reach."""

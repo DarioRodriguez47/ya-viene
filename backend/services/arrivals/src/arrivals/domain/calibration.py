@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+
 from arrivals.domain.horizon import Horizon
 
 TARGET_COVERAGE = 0.8
@@ -13,8 +15,8 @@ class Calibration:
     rests where 80 % of arrivals are hits, whatever the shape of the noise.
     """
 
-    def __init__(self) -> None:
-        self._factors = dict.fromkeys(Horizon, 1.0)
+    def __init__(self, factors: Mapping[Horizon, float] | None = None) -> None:
+        self._factors = dict.fromkeys(Horizon, 1.0) | dict(factors or {})
 
     def factor(self, horizon: Horizon) -> float:
         return self._factors[horizon]

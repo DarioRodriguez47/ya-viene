@@ -7,8 +7,9 @@ from uuid import UUID
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from tracking.domain.line_path import LinePath, SearchWindow
-from tracking.domain.tracker import TrackingPolicy, TripTracker
+from tracking.domain.line_path import LinePath
+from tracking.domain.policy import TrackingPolicy
+from tracking.domain.tracker import TripTracker
 from tracking.domain.values import (
     Direction,
     Ignored,
@@ -31,7 +32,7 @@ def at(east: float, north: float) -> GeoPoint:
 
 
 # North leg, short turn, and a return leg only 50 m away.
-PATH = LinePath([at(0, 0), at(0, 2000), at(50, 2000), at(50, 0)], off_route_meters=150)
+PATH = LinePath([at(0, 0), at(0, 2000), at(50, 2000), at(50, 0)], TrackingPolicy())
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,10 +124,46 @@ def test_search_stays_near_the_last_progress_where_the_path_doubles_back() -> No
     assert outcome.progress_meters == pytest.approx(400, abs=0.5)
 
 
-def test_whole_path_is_searched_when_the_window_is_off_route() -> None:
-    found = PATH.project(at(0, 1500), SearchWindow(0, 100))
+def test_noise_near_a_terminal_loop_does_not_jump_to_the_way_back() -> None:
+    outcome = moved(tracker().advance(last(0, 1900), report(2, 45, 1900)))
 
-    assert found.progress_meters == pytest.approx(1500, abs=0.5)
+    assert outcome.progress_meters == pytest.approx(1900, abs=0.5)
+
+
+def test_a_bus_that_turned_at_the_terminal_advances_along_the_way_back() -> None:
+    outcome = moved(tracker().advance(last(0, 2040), report(6, 50, 1900)))
+
+    assert outcome.progress_meters == pytest.approx(2150, abs=0.5)
+
+
+def test_an_elapsed_gap_widens_the_search_to_the_way_back() -> None:
+    outcome = moved(tracker().advance(last(0, 1900), report(60, 50, 1500)))
+
+    assert outcome.progress_meters == pytest.approx(2550, abs=0.5)
+
+
+@pytest.mark.parametrize(("east", "accepted"), [(-149, True), (-151, False)])
+def test_off_route_limit(east: float, accepted: bool) -> None:
+    outcome = tracker().advance(None, report(0, east, 400))
+
+    assert isinstance(outcome, Moved) is accepted
+
+
+@pytest.mark.parametrize(
+    ("incoming", "expected"),
+    [
+        (report(5, -400, 100), Reason.STALE),
+        (report(7200, -400, 100), Reason.FUTURE),
+        (
+            report(20, -400, 100, Trip(UUID(int=1), "ghost", Direction.NORTHBOUND)),
+            Reason.UNKNOWN_LINE,
+        ),
+    ],
+)
+def test_report_rules_answer_before_the_path_is_consulted(
+    incoming: PositionReport, expected: Reason
+) -> None:
+    assert tracker().advance(last(10, 100), incoming) == Ignored(expected)
 
 
 def test_moved_becomes_the_next_last_position() -> None:

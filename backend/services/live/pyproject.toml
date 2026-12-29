@@ -3,7 +3,10 @@ name = "yaviene-live"
 version = "0.1.0"
 description = "Keeps passengers up to date with the buses of a line"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = ["yaviene-platform", "pydantic-settings", "uvicorn", "websockets"]
+
+[tool.uv.sources]
+yaviene-platform = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]
