@@ -1,0 +1,30 @@
+.fault {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.button {
+  min-height: 3.5rem;
+  padding: var(--space-1) var(--space-5);
+  border: 3px solid var(--ecovia);
+  background: var(--ecovia);
+  color: var(--nube);
+  font-family: var(--font-letrero);
+  font-size: var(--size-xl);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.button:disabled {
+  border-color: var(--asfalto-suave);
+  background: var(--nube);
+  color: var(--asfalto-suave);
+  cursor: default;
+}
+
+.outcome {
+  font-size: var(--size-l);
+  font-weight: 600;
+}

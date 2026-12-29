@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 import styles from "./Header.module.css";
 
 export function Header() {
@@ -10,6 +10,11 @@ export function Header() {
       <p className={styles.disclaimer}>
         Buses simulados sobre rutas reales de Quito. Datos © OpenStreetMap contributors
       </p>
+      <nav aria-label="Secciones">
+        <NavLink to="/operacion" className={styles.nav}>
+          Operación
+        </NavLink>
+      </nav>
     </header>
   );
 }

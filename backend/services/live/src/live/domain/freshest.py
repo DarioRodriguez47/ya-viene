@@ -31,6 +31,12 @@ class FreshestByVehicle[Fact: VehicleFact]:
         self._facts[fact.vehicle_id] = fact
         return True
 
+    def get(self, vehicle_id: str, now: datetime) -> Fact | None:
+        fact = self._facts.get(vehicle_id)
+        if fact is None or is_expired(fact, now):
+            return None
+        return fact
+
     def current(self, now: datetime) -> tuple[Fact, ...]:
         return tuple(fact for fact in self._facts.values() if not is_expired(fact, now))
 
