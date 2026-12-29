@@ -46,6 +46,17 @@ services:
     image: redis:8-alpine
     restart: unless-stopped
     mem_limit: 512m
+    # Queued events outlive a restart, and Redis never evicts a stream to make room.
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -79,3 +90,4 @@ services:
 
 volumes:
   postgres-data:
+  redis-data:

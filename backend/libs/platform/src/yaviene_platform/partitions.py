@@ -9,3 +9,7 @@ def partition_of(key: str) -> int:
 
 def stream_name(channel: str, partition: int) -> str:
     return f"{channel}.{partition}"
+
+
+def dead_stream_name(channel: str) -> str:
+    return f"{channel}.dead"
