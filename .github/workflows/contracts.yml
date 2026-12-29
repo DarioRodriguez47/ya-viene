@@ -1,0 +1,30 @@
+name: contracts
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    env:
+      BASE_REF: origin/${{ github.base_ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - name: Test the checker
+        run: uv run --no-project --python 3.12 --with pytest pytest -q scripts/tests
+      - name: Events and WebSocket messages
+        run: uv run --no-project --python 3.12 scripts/check_contracts.py "$BASE_REF"
+      - name: OpenAPI
+        if: success() || failure()
+        run: uv run --no-project --python 3.12 scripts/check_openapi.py "$BASE_REF"
+      - name: AsyncAPI is valid
+        if: success() || failure()
+        run: >-
+          docker run --rm -v "$PWD/contracts:/contracts:ro"
+          asyncapi/cli:6.3.0 validate /contracts/asyncapi.yaml --fail-severity=error
