@@ -1,49 +1,75 @@
-.list {
-  margin-top: var(--space-2);
-  border-top: 3px solid var(--tinta);
+.table tbody th {
+  font-family: var(--font-code);
 }
 
-.row {
-  position: relative;
-  display: grid;
-  overflow: hidden;
-  min-height: 3rem;
-  align-items: center;
-  gap: var(--space-3);
-  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-  padding-inline: var(--space-4);
-  border-bottom: 1px solid var(--borde);
-  background: var(--blanco);
-}
-
-.number {
-  font-family: var(--font-title);
-  font-size: var(--size-xl);
-  font-weight: 800;
+.table th:last-child,
+.table td:last-child {
+  text-align: right;
 }
 
 .owner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   overflow-wrap: anywhere;
   animation: takeover 600ms ease-out;
 }
 
-.mark {
-  font-size: var(--size-s);
-  font-weight: 600;
+.owner svg {
+  flex: none;
 }
 
-/* Drawn apart from the borders, so the corners of the rows stay square. */
-.row[data-affected="true"]::before {
-  position: absolute;
-  width: 8px;
-  background: var(--ecovia);
-  content: "";
-  inset: 0 auto 0 0;
+.table .state {
+  color: var(--trole);
+  font-family: var(--font-text);
+  font-size: var(--size-xs);
 }
 
-.row[data-orphan="true"] {
-  background: var(--ecovia);
-  color: var(--blanco);
+.table [data-state="affected"] .state,
+.table [data-state="orphan"] .state {
+  color: var(--ecovia);
+  font-weight: 700;
+}
+
+.table [data-state="orphan"] {
+  background: var(--ecovia-claro);
+}
+
+/* On a phone each row stacks the owner over its state, beside a large number. */
+@media (max-width: 43.75rem) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    display: grid;
+    align-items: center;
+    padding-block: var(--space-1);
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .table tbody th {
+    font-family: var(--font-title);
+    font-size: var(--size-xl);
+    font-weight: 700;
+    grid-row: span 2;
+  }
+
+  .table tbody td {
+    justify-self: end;
+    padding-block: 0;
+    padding-right: 0;
+    text-align: right;
+  }
 }
 
 @keyframes takeover {
