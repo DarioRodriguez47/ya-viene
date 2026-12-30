@@ -1,4 +1,5 @@
 import { useNow } from "../../shared/useNow";
+import { useTitle } from "../../shared/useTitle";
 import { Accuracy } from "./Accuracy";
 import { FaultControl } from "./FaultControl";
 import styles from "./OperationsPage.module.css";
@@ -13,6 +14,7 @@ const OLD_AFTER_MS = 4_000;
 export function OperationsPage() {
   const { pipeline, recovery, startMeasurement, cancelMeasurement } = usePipeline();
   const now = useNow();
+  useTitle("Operación");
   const { data, dataUpdatedAt, errorUpdatedAt, isError } = pipeline;
   const old = data !== undefined && (isError || now - dataUpdatedAt > OLD_AFTER_MS);
   const silent = data === undefined && errorUpdatedAt > 0;

@@ -16,3 +16,10 @@ test("every request of a page load goes to its own origin", async ({ page, baseU
 
   expect([...hosts]).toEqual([new URL(String(baseURL)).host]);
 });
+
+test("the icon is served by the site itself", async ({ page }) => {
+  await page.goto("/");
+  const href = await page.locator('link[rel="icon"]').getAttribute("href");
+  const icon = await page.request.get(String(href));
+  expect(icon.headers()["content-type"]).toContain("image/svg+xml");
+});

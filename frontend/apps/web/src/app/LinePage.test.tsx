@@ -57,9 +57,10 @@ describe("choosing line, direction and stop", () => {
       [...document.querySelectorAll("[data-heading]")].map((mark) => mark.getAttribute("data-heading"));
 
     expect(within(thread).getAllByTestId("thread-bus")).toHaveLength(1);
-    expect(headings()).toEqual(["up", "up"]);
+    // The thread, the route and the overview.
+    expect(headings()).toEqual(["up", "up", "up"]);
     await user.click(screen.getByRole("radio", { name: "sur" }));
-    expect(headings()).toEqual(["down", "down"]);
+    expect(headings()).toEqual(["down", "down", "down"]);
   });
 
   it("shows where each line is going in the chosen direction", async () => {
