@@ -6,7 +6,7 @@
   - agente: backend
   - depende de: ninguna
   - historia: H-001
-- [ ] 1.2 Añadir prueba de carga k6 y prueba de caída; guardar resultados reales en `docs/results.md`
+- [x] 1.2 Añadir prueba de carga k6 y prueba de caída; guardar resultados reales en `docs/results.md`
   - agente: backend
   - depende de: ninguna
   - historia: H-002
