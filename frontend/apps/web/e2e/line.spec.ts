@@ -60,3 +60,15 @@ test("nothing moves when the visitor prefers reduced motion", async ({ page }) =
   await expect(bus.locator("..")).toHaveCSS("transition-property", "none");
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
+
+test("the overview of the buses stays short and reachable on a narrow screen", async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+  const buses = page.getByRole("list", { name: "Dónde está cada bus" });
+  await expect(buses.getByRole("listitem").first()).toBeVisible();
+  expect((await buses.boundingBox())?.height).toBeLessThanOrEqual(350);
+  await tabTo(page, buses);
+  await expectAccessible(page);
+  await expectNoSidewaysScroll(page);
+  await capture(page, info, "overview");
+});
