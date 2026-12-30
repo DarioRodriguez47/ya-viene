@@ -7,8 +7,13 @@
 
 ## Agentes
 - Tareas asignadas: ver tasks.md
-- Decisiones / bloqueos: ninguno
-- Reintentos: 0
+- Hecho: plataforma común, `network`, datos de OpenStreetMap, Compose, Caddy y CI.
+- Decisiones / bloqueos:
+  - Cada servicio crea su pool y su servidor en el mismo event loop (`runtime.run`): con dos, `network` fallaba en un contenedor real aunque los tests pasaran.
+  - El reintento de 1.1 fue por dependencias de Node sin instalar en el worktree, no por el código.
+  - La CI nunca se ha ejecutado: no hay remoto.
+- Reintentos: 1
+- Siguiente paso: Revisión Dev de una persona; después, archivar.
 
 ## Revisión Dev (PR)
 - PR: sin remoto; revisión sobre commits locales

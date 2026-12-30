@@ -2,7 +2,7 @@
 
 ## 1. Medir
 
-- [ ] 1.1 Añadir perfil de observabilidad y tablero; una posición muestra una traza con ingestion, tracking y live
+- [x] 1.1 Añadir perfil de observabilidad y tablero; una posición muestra una traza con ingestion, tracking y live
   - agente: backend
   - depende de: ninguna
   - historia: H-001
