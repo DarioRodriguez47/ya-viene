@@ -11,6 +11,9 @@ from arrivals.domain.measurement import HorizonAccuracy, Outcome, summarize
 from arrivals.domain.model import ArrivalModel, Step
 from synthetic_fleet import START, Conditions, SyntheticFleet
 
+# Hours of simulated traffic: pure computation, several times slower on a busy machine.
+pytestmark = pytest.mark.timeout(240)
+
 DEFAULT = Conditions()
 HOURS = 8
 WARM_UP = START + timedelta(hours=1)

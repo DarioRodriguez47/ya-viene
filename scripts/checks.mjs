@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+const SIMULATION = "services/arrivals/tests/test_arrivals_simulation.py";
+
 const CHECKS = {
   lint: {
     backend: ["uv run ruff check .", "uv run ruff format --check .", "uv run lint-imports"],
@@ -18,7 +20,12 @@ const CHECKS = {
     frontend: ["pnpm -r typecheck"],
   },
   unit: {
-    backend: ['uv run pytest -q -m "not integration"', "uv run pytest -q ../data/tests"],
+    // The simulation is most of the time of the suite, so it runs next to the rest.
+    backend: [
+      `uv run pytest -q -m "not integration" --ignore=${SIMULATION}`,
+      `uv run pytest -q ${SIMULATION}`,
+      "uv run pytest -q ../data/tests",
+    ],
     frontend: ["pnpm -r test"],
   },
   integration: {
