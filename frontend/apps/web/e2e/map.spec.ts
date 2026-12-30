@@ -1,5 +1,11 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { capture, expectAccessible } from "./support";
+import {
+  capture,
+  expectAccessible,
+  expectEveryActionReachable,
+  expectNoSidewaysScroll,
+  SHARED_LINK,
+} from "./support";
 
 const streets = (page: Page) => page.getByTestId("streets");
 const panel = (page: Page) => page.getByTestId("map-panel");
@@ -166,3 +172,52 @@ test("the map is dragged with the mouse, and its buttons are large enough", asyn
   await expect.poll(() => spare(page)).toBeGreaterThanOrEqual(0);
   await expectAccessible(page);
 });
+
+for (const width of [320, 390, 768, 1440]) {
+  test(`up close on the chosen stop, the map works ${width} px wide`, async ({ page, isMobile }, info) => {
+    test.skip(isMobile, "The sizes are set by the test");
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(SHARED_LINK);
+    await expect(streets(page)).toBeAttached();
+    const whole = await viewBox(page);
+    // Opening shows the whole line; only another choice brings the map close.
+    await page.getByRole("combobox", { name: "Tu parada" }).selectOption({ label: "La Alameda" });
+    await expect(page.getByTestId("streets-detail")).toBeAttached();
+    await expect.poll(() => viewBox(page)).not.toBe(whole);
+    // The glide is over once two readings agree.
+    await expect
+      .poll(async () => {
+        const before = await viewBox(page);
+        await page.waitForTimeout(150);
+        return (await viewBox(page)) === before;
+      })
+      .toBe(true);
+
+    await panel(page).scrollIntoViewIfNeeded();
+    const label = page.getByTestId("map-label").filter({ hasText: "La Alameda" });
+    const [name, box] = [await boxOf(label), await boxOf(panel(page))];
+    expect(name.x).toBeGreaterThanOrEqual(box.x);
+    expect(name.y).toBeGreaterThanOrEqual(box.y);
+    expect(name.x + name.width).toBeLessThanOrEqual(box.x + box.width);
+    expect(name.y + name.height).toBeLessThanOrEqual(box.y + box.height);
+    await panel(page).locator("..").screenshot({ path: info.outputPath(`close-${width}.png`) });
+
+    for (const control of ["Acercar el mapa", "Alejar el mapa", "Ver toda la línea"]) {
+      const button = await boxOf(page.getByRole("button", { name: control }));
+      expect(Math.min(button.width, button.height)).toBeGreaterThanOrEqual(44);
+    }
+    await expectNoSidewaysScroll(page);
+    await expectAccessible(page, "any");
+    await expectEveryActionReachable(page);
+
+    if (width === 390) {
+      // Up close the map takes the wheel and the finger, so there must be page left around it.
+      expect(box.height).toBeLessThanOrEqual(844 * 0.7);
+      await panel(page).evaluate((element) => element.scrollIntoView({ block: "end" }));
+      const top = await scrolled(page);
+      await page.mouse.move(width / 2, (await boxOf(panel(page))).y / 2);
+      await page.mouse.wheel(0, -300);
+      await expect.poll(() => scrolled(page)).toBeLessThan(top);
+    }
+  });
+}
