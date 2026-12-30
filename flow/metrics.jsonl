@@ -52,3 +52,6 @@
 {"ts":"2026-12-30T02:18:30.440Z","change":"redesign-web-app","event":"review_comment"}
 {"ts":"2026-12-30T02:18:55.085Z","change":"add-street-map","event":"worktree","task":"1.1","agente":"backend"}
 {"ts":"2026-12-30T02:21:44.763Z","change":"redesign-web-app","event":"task_done","task":"2.3","agente":"frontend"}
+{"ts":"2026-12-30T02:57:32.647Z","change":"add-street-map","event":"task_done","task":"1.1","agente":"backend"}
+{"ts":"2026-12-30T03:08:52.336Z","change":"add-observability-and-load","event":"check_fail","check":"integration","task":"1.2","tail":"sible_position_is_counted_and_not_published[rejected2-unknown_line]\r\nERROR services/tracking/tests/test_tracking_pipeline.py::test_a_late_writer_cannot_move_a_bus_backwards\r\nERROR services/tracking/tests/test_tracking_pipeline.py::test_a_worker_killed_between_publishing_and_saving_loses_nothing\r\nERROR services/tracking/tests/test_tracking_pipeline.py::test_one_fault_kills_one_of_two_workers_and_no_position_is_lost\r\n1 failed, 42 passed, 278 deselected, 1 warning, 36 errors in 345.31s (0:05:45)\r\n\n"}
+{"ts":"2026-12-30T03:15:20.033Z","change":"add-observability-and-load","event":"retry","task":1.2}
