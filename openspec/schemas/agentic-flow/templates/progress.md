@@ -12,7 +12,7 @@
 - Reintentos: 0
 - Siguiente paso: 
 
-## Agente BFF
+## Agente Backend
 - Tareas asignadas: 
 - Hecho: 
 - Decisiones / bloqueos: 

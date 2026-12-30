@@ -20,4 +20,5 @@ Lee `AGENTS.md`. Solo operas sobre cambios **aprobados**.
 5. Actualiza `progress.md` (hecho, bloqueos, reintentos por agente).
 6. Prepara el PR por tarea/grupo: rama `flow/<change>/<id>-<agente>`, descripción con historias, resultado de checks y diff. `metric <change> pr_opened`.
 7. Espera la Revisión Dev (persona). Cada comentario → nueva tarea en `tasks.md` (con agente/depende/historia) + `metric <change> review_comment` y `rework`. Re-ejecuta `gate` y vuelve al paso 3.
-8. Sin tareas pendientes: `openspec archive` (skill `openspec-archive-change`) y activa `flow-retro`.
+8. Tras cada unión a la rama principal: `node flow/flow.mjs verify`. Si falla, arréglalo antes de la siguiente unión.
+9. Sin tareas pendientes: `openspec archive` (skill `openspec-archive-change`) y activa `flow-retro`.

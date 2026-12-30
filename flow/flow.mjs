@@ -86,6 +86,20 @@ function lintStructure(dir, tasks) {
   return errs;
 }
 
+const PERFORMANCE = /\b(latenc(y|ia)|throughput|rendimiento|performance|response time|tiempo de respuesta|retardo|end-to-end delay|p\d{2})\b/i;
+
+/** Un requisito de rendimiento sin límite numérico no puede fallar, así que no protege de nada. */
+function lintPerformance(dir) {
+  const specs = path.join(dir, "specs");
+  if (!fs.existsSync(specs)) return [];
+  return fs.readdirSync(specs, { recursive: true }).map(String).filter((f) => f.endsWith(".md"))
+    .flatMap((f) => read(path.join(specs, f)).split(/^### Requirement:\s*/m).slice(1))
+    .filter((block) => PERFORMANCE.test(block) && !/\[SIN L[IÍ]MITE:[^\]]+\]/i.test(block))
+    // "p95" nombra la medida, no el límite.
+    .filter((block) => !/\d/.test(block.replace(/\bp\d{2}\b/gi, "")))
+    .map((block) => `Requisito '${block.split(/\r?\n/)[0].trim()}': habla de rendimiento sin un límite numérico (o escribe [SIN LÍMITE: motivo])`);
+}
+
 function metric(change, event, data = {}) {
   fs.appendFileSync(METRICS, JSON.stringify({ ts: new Date().toISOString(), change, event, ...data }) + "\n");
 }
@@ -101,12 +115,29 @@ const opts = Object.fromEntries(
 function planGate(change, needApproval) {
   const dir = changeDir(change);
   const errs = lintStructure(dir, parseTasks(dir));
+  // Lo ya aprobado no se vuelve a juzgar con reglas posteriores.
+  if (approval(dir) !== "aprobado") errs.push(...lintPerformance(dir));
   if (errs.length) die("Gate de planificación falló:\n  - " + errs.join("\n  - "));
   const v = run(`openspec validate "${change}" --strict`);
   if (v.status !== 0) die("openspec validate --strict falló:\n" + (v.stdout || "") + (v.stderr || ""));
   if (needApproval && approval(dir) !== "aprobado")
     die(`Especificación NO aprobada (estado: ${approval(dir)}). Detente y pide aprobación a Negocio + Dev.`);
   return dir;
+}
+
+const defined = (checks) => Object.entries(checks ?? {}).filter(([, c]) => c);
+
+function runChecks(cmds, cwd, change, task) {
+  let passed = true;
+  for (const [name, c] of cmds) {
+    const r = run(c, cwd);
+    if (r.status === 0) { ok(name); continue; }
+    passed = false;
+    const tail = ((r.stdout || "") + (r.stderr || "")).split("\n").slice(-15).join("\n");
+    console.error(`✗ ${name}\n${tail}`);
+    metric(change || "-", "check_fail", { check: name, task: task ?? null, tail: tail.slice(-500) });
+  }
+  return passed;
 }
 
 const commands = {
@@ -160,21 +191,28 @@ const commands = {
 
   check() {
     const cwd = typeof opts.dir === "string" ? path.resolve(opts.dir) : ROOT;
-    const cmds = Object.entries(CFG.checks).filter(([, c]) => c);
+    const cmds = defined(CFG.checks);
     if (!cmds.length) {
       if (CFG.requireChecks) die("flow/flow.config.json no define 'checks' (lint/types/unit) y requireChecks=true. Configúralos antes de continuar.");
       return console.log("(sin checks configurados)");
     }
-    let failed = false;
-    for (const [name, c] of cmds) {
-      const r = run(c, cwd);
-      if (r.status === 0) { ok(name); continue; }
-      failed = true;
-      const tail = ((r.stdout || "") + (r.stderr || "")).split("\n").slice(-15).join("\n");
-      console.error(`✗ ${name}\n${tail}`);
-      metric(pos[0] || "-", "check_fail", { check: name, task: opts.task ?? null, tail: tail.slice(-500) });
-    }
-    if (failed) process.exit(1);
+    const agente = opts.task ? parseTasks(changeDir(pos[0])).find((t) => t.id === opts.task)?.agente : null;
+    // Los del agente (integración, arranque real) son lentos: solo si los rápidos pasan.
+    const passed = runChecks(cmds, cwd, pos[0], opts.task) && runChecks(defined(CFG.agentChecks?.[agente]), cwd, pos[0], opts.task);
+    if (!passed) process.exit(1);
+  },
+
+  verify() {
+    const cwd = typeof opts.dir === "string" ? path.resolve(opts.dir) : ROOT;
+    const head = git(["rev-parse", "HEAD"], cwd).stdout.trim();
+    if (!head || head !== git(["rev-parse", CFG.baseBranch]).stdout.trim()) die(`${cwd} no está en el último commit de ${CFG.baseBranch}.`);
+    if (git(["status", "--porcelain", "--untracked-files=no"], cwd).stdout.trim()) die("Hay cambios sin commit: se verificaría otra cosa.");
+    const cmds = [CFG.checks, ...Object.values(CFG.agentChecks ?? {})].flatMap(defined);
+    if (!cmds.length) die("flow/flow.config.json no define checks.");
+    const passed = runChecks(cmds, cwd, "-", null);
+    metric("-", passed ? "base_verified" : "base_broken", { commit: head });
+    if (!passed) die(`${CFG.baseBranch} está roto tras la unión: corrígelo antes de seguir uniendo.`);
+    ok(`${CFG.baseBranch} verificado (${head.slice(0, 7)})`);
   },
 
   done() {
@@ -235,10 +273,10 @@ const commands = {
   },
 };
 
-const ALIAS = { estado: "status", validar: "gate", aprobar: "approve", siguiente: "next", iniciar: "worktree", revisar: "check", cerrar: "done", metrica: "metric", tablero: "backlog" };
+const ALIAS = { estado: "status", validar: "gate", aprobar: "approve", siguiente: "next", iniciar: "worktree", revisar: "check", cerrar: "done", verificar: "verify", metrica: "metric", tablero: "backlog" };
 const name = ALIAS[cmd] || cmd;
 if (!commands[name]) {
-  console.log("Comandos: estado validar aprobar siguiente iniciar revisar cerrar metrica tablero retro\n(equivalentes: status gate approve next worktree check done metric backlog retro)\nVer GUIA.md");
+  console.log("Comandos: estado validar aprobar siguiente iniciar revisar cerrar verificar metrica tablero retro\n(equivalentes: status gate approve next worktree check done verify metric backlog retro)\nVer GUIA.md");
   process.exit(cmd ? 1 : 0);
 }
 commands[name]();

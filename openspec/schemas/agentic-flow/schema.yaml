@@ -13,7 +13,7 @@ artifacts:
       Secciones:
       - **UI / mockups**: pantallas y campos, con enlaces o rutas a los mockups.
       - **Historias y reglas**: criterios de aceptación en Gherkin (Given/When/Then), un ID por historia (H-001, H-002...).
-      - **Contratos OpenAPI y arquitectura del BFF**: ruta al contrato (`.yaml`) y notas de arquitectura.
+      - **Contratos OpenAPI y arquitectura del backend**: ruta al contrato (`.yaml`) y notas de arquitectura.
 
       Cada historia debe ser trazable: luego aparecerá en specs (escenarios) y en tasks (campo `historia`).
     requires: []
@@ -233,7 +233,7 @@ artifacts:
 
       Rol de AGENTE PLANIFICADOR: descompone en tareas y dependencias para el orquestador.
       Cada tarea DEBE indicar, en líneas de sub-viñeta bajo el checkbox:
-        - `agente:` frontend | bff | otro rol definido en config.yaml
+        - `agente:` backend | frontend | mobile | otro rol definido en config.yaml
         - `depende de:` IDs de tareas previas (o `ninguna`)
         - `historia:` IDs de historia de inputs.md que cubre (ej. H-001)
       Las tareas sin dependencias entre sí pueden ejecutarse en paralelo en worktrees aislados;
@@ -296,7 +296,7 @@ artifacts:
     description: Memoria de sesión por agente, versionada en git
     template: progress.md
     instruction: |
-      Crea progress.md con una sección por agente (frontend, bff, ...) y una por la aprobación.
+      Crea progress.md con una sección por agente (backend, frontend, mobile) y una por la aprobación.
       Es la memoria de sesión: cada agente lee su sección al empezar y la actualiza al terminar
       (hecho, decisiones, bloqueos, reintentos, siguiente paso). Inicialmente solo lista las
       tareas asignadas a cada agente según tasks.md, y deja la sección "Aprobación de
@@ -312,7 +312,7 @@ apply:
     especificación en `aprobado`; si no, detente y pide la aprobación.
     Lee progress.md, selecciona las tareas listas (dependencias cumplidas) y asígnalas al agente
     indicado en `agente:`; las independientes pueden ir en paralelo (worktrees aislados).
-    Cada agente: trabaja contra mockups (frontend) o contrato OpenAPI (bff), marca la tarea y
+    Cada agente: trabaja contra mockups (frontend) o los contratos (backend, mobile), marca la tarea y
     actualiza su sección en progress.md. Antes de dar por lista una tarea ejecuta lint, tipos y
     unit tests; si fallan, reintenta y registra el reintento en progress.md.
     Al terminar prepara el PR (diff + chequeos) para Revisión Dev; aplica sus comentarios como
