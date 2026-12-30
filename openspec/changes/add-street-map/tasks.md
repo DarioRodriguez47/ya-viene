@@ -9,11 +9,11 @@
 
 ## 2. Web
 
-- [ ] 2.1 Poner el fondo bajo la ruta en `RouteMap`; pruebas de alineación, panel lleno en las tres líneas y fondo que no carga
+- [x] 2.1 Poner el fondo bajo la ruta en `RouteMap`; pruebas de alineación, panel lleno en las tres líneas y fondo que no carga
   - agente: frontend
   - depende de: 1.1
   - historia: H-001
-- [ ] 2.2 Añadir la vista con zoom, el acercamiento a la parada elegida, los controles, el teclado y los gestos; pruebas de límites, parada elegida, movimiento manual, movimiento reducido y desplazamiento de la página
+- [x] 2.2 Añadir la vista con zoom, el acercamiento a la parada elegida, los controles, el teclado y los gestos; pruebas de límites, parada elegida, movimiento manual, movimiento reducido y desplazamiento de la página
   - agente: frontend
   - depende de: 2.1
   - historia: H-002

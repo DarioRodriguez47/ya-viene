@@ -68,3 +68,6 @@
 {"ts":"2026-12-30T04:14:10.965Z","change":"add-street-map","event":"check_fail","check":"unit","task":"2.1","tail":" test: Test Suites: 2 failed, 2 passed, 4 total\napps/mobile test: Tests:       14 failed, 15 passed, 29 total\napps/mobile test: Snapshots:   0 total\napps/mobile test: Time:        102.805 s\napps/mobile test: Ran all test suites.\napps/mobile test: Failed\nD:\\Desktop\\TrabajosPersonales\\ALAZAR\\.worktrees\\frontend\\frontend\\apps\\mobile:\r\n ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @yaviene/mobile@0.1.0 test: `jest`\nExit status 1\n\n✓ backend: uv run pytest -q services/arrivals/tests/test_arrivals_simulation.py\n"}
 {"ts":"2026-12-30T04:14:41.058Z","change":"add-observability-and-load","event":"retry","task":2.1}
 {"ts":"2026-12-30T04:14:41.376Z","change":"add-observability-and-load","event":"retry","task":2.2}
+{"ts":"2026-12-30T04:22:54.466Z","change":"add-street-map","event":"retry","task":2.1}
+{"ts":"2026-12-30T04:26:02.634Z","change":"add-street-map","event":"task_done","task":"2.1","agente":"frontend"}
+{"ts":"2026-12-30T04:28:30.265Z","change":"add-street-map","event":"task_done","task":"2.2","agente":"frontend"}
