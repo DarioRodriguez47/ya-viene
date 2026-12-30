@@ -18,7 +18,7 @@ const CHECKS = {
     frontend: ["pnpm -r typecheck"],
   },
   unit: {
-    backend: ['uv run pytest -q -m "not integration"'],
+    backend: ['uv run pytest -q -m "not integration"', "uv run pytest -q ../data/tests"],
     frontend: ["pnpm -r test"],
   },
   integration: {
