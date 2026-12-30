@@ -104,6 +104,25 @@
   white-space: nowrap;
 }
 
+/* In its own column the next arrival takes the height the later ones leave, its ruler at the foot. */
+@media (min-width: 68.75rem) {
+  .arrivals,
+  .list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .next {
+    flex: 1;
+    grid-template-rows: auto 1fr auto auto;
+  }
+
+  .next .range {
+    align-self: start;
+  }
+}
+
 /* On a phone the next arrival stays on top while the page scrolls: its boxes step aside. */
 @media (max-width: 699px) {
   .arrivals,

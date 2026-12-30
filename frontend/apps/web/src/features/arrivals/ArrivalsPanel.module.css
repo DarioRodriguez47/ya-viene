@@ -6,38 +6,69 @@
 }
 
 .picker {
+  position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  margin: var(--space-3) var(--space-4);
-  padding-left: var(--space-3);
+  gap: var(--space-1) min(var(--space-3), 4vw);
+  min-height: 3.25rem;
+  margin: var(--space-3) min(var(--space-4), 5vw);
+  padding: var(--space-2) min(var(--space-3), 4vw);
   border: var(--border-strong) solid var(--tinta);
   border-radius: var(--radius);
   background: var(--blanco);
 }
 
-.picker span {
-  flex: none;
+.picker:has(select:focus-visible) {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.prompt {
   color: var(--tinta-suave);
   font-size: var(--size-s);
   font-weight: 600;
 }
 
-.picker select {
-  flex: 1;
-  width: 0;
+/* The chosen stop and its chevron, at the right even when they take a line of their own. */
+.choice {
+  display: flex;
   min-width: 0;
-  min-height: 3rem;
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: min(var(--space-3), 3vw);
   font-family: var(--font-title);
   font-size: var(--size-l);
   font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
   text-align: right;
-  text-align-last: right;
-  text-overflow: ellipsis;
+}
+
+.choice::before {
+  min-width: 0;
+  content: attr(data-choice);
+}
+
+.choice::after {
+  flex: none;
+  width: 0.4em;
+  height: 0.4em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  content: "";
+  translate: 0 -0.1em;
+  rotate: 45deg;
+}
+
+.picker select {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .block {
@@ -66,6 +97,16 @@
   color: var(--blanco);
   font-weight: 700;
   cursor: pointer;
+}
+
+/* As tall as its column, so no bare background is left under the arrivals. */
+@media (min-width: 68.75rem) {
+  .panel {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    background: var(--blanco);
+  }
 }
 
 /* Lets the next arrival stick for the whole page on a phone. */
