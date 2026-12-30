@@ -1,19 +1,15 @@
-.fault {
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: var(--space-2);
+.intro {
+  font-size: var(--size-s);
 }
 
 .button {
-  min-height: 3.5rem;
-  padding: var(--space-1) var(--space-5);
-  border: 3px solid var(--ecovia);
-  background: var(--ecovia);
+  min-height: 2.875rem;
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-strong) solid var(--tinta);
+  border-radius: var(--radius);
+  background: var(--tinta);
   color: var(--blanco);
-  font-family: var(--font-title);
-  font-size: var(--size-xl);
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -24,7 +20,9 @@
   cursor: default;
 }
 
-.outcome {
-  font-size: var(--size-l);
-  font-weight: 600;
+.result {
+  padding: var(--space-4);
+  border: var(--border-strong) solid var(--tinta);
+  border-radius: var(--radius);
+  background: var(--papel);
 }

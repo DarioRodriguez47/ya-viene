@@ -38,6 +38,9 @@ async function open({ crash = async () => {} }: { crash?: () => Promise<void> } 
   };
 }
 
+const symbolOf = (owner: string) =>
+  screen.getAllByText(owner)[0]?.parentElement?.querySelector("svg")?.getAttribute("data-symbol");
+
 const button = () => screen.getByRole<HTMLButtonElement>("button", { name: "Tumbar un worker" });
 const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
@@ -48,6 +51,43 @@ describe("operations", () => {
     expect(screen.getByText("12")).toBeTruthy();
     expect(screen.getByRole("row", { name: "Seguimiento 3 0" })).toBeTruthy();
     expect(screen.getAllByText("tracking-2")).toHaveLength(4);
+  });
+
+  it("keeps the symbol of each worker after a takeover", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const app = await open();
+    const first = symbolOf("tracking-1");
+    const second = symbolOf("tracking-2");
+    expect(first).not.toBe(second);
+    // The survivor now comes first on the page and must not inherit the other symbol.
+    app.respond({ ...PIPELINE, partitions: PIPELINE.partitions.map((p) => ({ ...p, owner: "tracking-2" })) });
+    await pass(2_000);
+    expect(screen.queryByText("tracking-1")).toBeNull();
+    expect(symbolOf("tracking-2")).toBe(second);
+  });
+
+  it("says that no crash has been provoked yet", async () => {
+    await open();
+    expect(screen.getByText("Todavía no has provocado ninguna caída.")).toBeTruthy();
+    expect(screen.getAllByText("Normal")).toHaveLength(8);
+  });
+
+  it("says that the server does not answer when it never has", async () => {
+    renderApp({
+      url: "/operacion",
+      services: {
+        operations: {
+          getPipeline: async () => {
+            throw new UnreachableError("down");
+          },
+          crashTrackingWorker: async () => {},
+        },
+      },
+    });
+    expect((await screen.findByRole("alert")).textContent).toMatch(
+      /El servidor no responde\. Todavía no hay datos\./,
+    );
+    expect(button().disabled).toBe(true);
   });
 
   it("marks the affected partitions and times the recovery", async () => {
@@ -64,6 +104,7 @@ describe("operations", () => {
     await pass(3_000);
     expect(screen.getByText(/Recuperado en [34](,\d)? s/)).toBeTruthy();
     expect(screen.getAllByText("Afectada")).toHaveLength(4);
+    expect(screen.getAllByText("Normal")).toHaveLength(4);
   });
 
   it("keeps the last data, marked as old, while the API is down", async () => {
@@ -91,6 +132,7 @@ describe("operations", () => {
     await app.user.click(button());
     expect(await screen.findByText(/Espera 1[23] s/)).toBeTruthy();
     expect(button().disabled).toBe(true);
+    expect(screen.queryByText(/Todavía no has provocado/)).toBeNull();
     await pass(14_000);
     expect(screen.queryByText(/Espera/)).toBeNull();
     expect(button().disabled).toBe(false);

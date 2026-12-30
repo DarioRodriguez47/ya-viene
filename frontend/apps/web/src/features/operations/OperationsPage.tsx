@@ -1,10 +1,10 @@
-import { formatClock } from "../../shared/time";
 import { useNow } from "../../shared/useNow";
 import { Accuracy } from "./Accuracy";
 import { FaultControl } from "./FaultControl";
 import styles from "./OperationsPage.module.css";
 import { Partitions } from "./Partitions";
 import { PipelineStatus } from "./PipelineStatus";
+import { Queue } from "./Queue";
 import { usePipeline } from "./usePipeline";
 
 /** An answer older than this is no longer the present, even without an explicit error. */
@@ -20,35 +20,39 @@ export function OperationsPage() {
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>Operación</h1>
-      {(old || silent) && (
-        <p role="alert" className={styles.down}>
-          <strong>El servidor no responde.</strong>{" "}
-          {data ? `Ves datos antiguos, de las ${formatClock(dataUpdatedAt)}.` : "Todavía no hay datos."}{" "}
-          Seguimos intentando.
+      <h1 className="sr-only">Operación</h1>
+      {data || silent ? (
+        <PipelineStatus pipeline={data} answeredAt={dataUpdatedAt} down={old || silent} now={now} />
+      ) : (
+        <p role="status" className={styles.loading}>
+          Consultando el sistema
         </p>
       )}
-      {data === undefined && !silent && <p role="status">Consultando el sistema</p>}
+      {/* The order here is the order on a phone; wider screens place each part in its column. */}
       <div className={styles.columns}>
+        <div className={styles.fault}>
+          <FaultControl
+            recovery={recovery}
+            ready={data !== undefined && !old}
+            now={now}
+            onRequest={startMeasurement}
+            onRefused={cancelMeasurement}
+          />
+        </div>
         {data && (
           <>
-            <div className={styles.live} data-old={old}>
-              <PipelineStatus pipeline={data} now={now} />
-            </div>
-            <div className={styles.live} data-old={old}>
+            <div className={styles.partitions} data-old={old}>
               <Partitions partitions={data.partitions} affected={affected} />
+            </div>
+            <div className={styles.queue} data-old={old}>
+              <Queue consumers={data.consumers} />
             </div>
           </>
         )}
-        <FaultControl
-          recovery={recovery}
-          ready={data !== undefined && !old}
-          now={now}
-          onRequest={startMeasurement}
-          onRefused={cancelMeasurement}
-        />
+        <div className={styles.accuracy}>
+          <Accuracy />
+        </div>
       </div>
-      <Accuracy />
     </main>
   );
 }

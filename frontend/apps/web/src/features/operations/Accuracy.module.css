@@ -1,49 +1,58 @@
-.accuracy {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-2);
-}
-
 .note {
   max-width: 60ch;
+  font-size: var(--size-s);
 }
 
 .stale {
   font-weight: 600;
 }
 
-.table {
-  width: 100%;
-  max-width: 52rem;
-  border-collapse: collapse;
-  background: var(--blanco);
-}
-
-.table th,
-.table td {
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--borde);
-  text-align: left;
-  vertical-align: bottom;
-  font-variant-numeric: tabular-nums;
-}
-
 .table tbody th {
   white-space: nowrap;
 }
 
-.table thead th {
-  border-bottom: 3px solid var(--tinta);
-  font-size: var(--size-xs);
-}
-
-@media (max-width: 30rem) {
-  .table {
-    font-size: var(--size-xs);
+/* On a phone each horizon is a block of its own, with a name beside every figure. */
+@media (max-width: 43.75rem) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table tbody th {
+    display: block;
   }
 
-  .table th,
-  .table td {
-    padding-inline: var(--space-1);
+  .table thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    padding-block: var(--space-2);
+  }
+
+  .table tbody tr + tr {
+    border-top: var(--border-strong) solid var(--tinta);
+  }
+
+  .table tbody th {
+    font-family: var(--font-title);
+    font-size: var(--size-l);
+  }
+
+  .table tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0 0;
+  }
+
+  .table td::before {
+    color: var(--tinta-suave);
+    content: attr(data-label);
+    font-family: var(--font-text);
+    font-weight: 500;
+    text-align: left;
   }
 }

@@ -1,0 +1,56 @@
+/* What the sections of the operations page share: their title and their tables. */
+.section {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: var(--size-xl);
+  font-weight: 700;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-block: var(--border-strong) solid var(--tinta);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  font-size: var(--size-s);
+  text-align: left;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+.table thead th {
+  border-bottom: var(--border-strong) solid var(--tinta);
+  color: var(--tinta-suave);
+  font-size: var(--size-xs);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.table tbody tr + tr {
+  border-top: var(--border-thin) solid var(--borde);
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.table td {
+  font-family: var(--font-code);
+  font-weight: 600;
+}
+
+.figures th + th,
+.figures td {
+  text-align: right;
+}

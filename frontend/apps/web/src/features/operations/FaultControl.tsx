@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useServices } from "../../shared/services";
 import styles from "./FaultControl.module.css";
 import type { Recovery } from "./recovery";
+import section from "./Section.module.css";
 
 const COOLDOWN_SECONDS = 30;
 
@@ -24,8 +25,7 @@ const spoken = (seconds: number) => seconds.toLocaleString("es-EC", { maximumFra
 const listed = (partitions: readonly number[]) =>
   new Intl.ListFormat("es-EC").format(partitions.map(String));
 
-function outcomeOf(recovery: Recovery | null): string {
-  if (!recovery) return "";
+function outcomeOf(recovery: Recovery): string {
   if (recovery.phase === "unseen") {
     return "No vimos ningún cambio de dueño, así que no hay un tiempo que mostrar.";
   }
@@ -71,21 +71,25 @@ export function FaultControl({ recovery, ready, now, onRequest, onRefused }: Fau
   const waitSeconds = refusal?.kind === "wait" ? Math.max(0, Math.ceil((refusal.until - now) / 1000)) : 0;
   const busy = crash.isPending || recovery?.phase === "measuring";
   const blocked = !ready || busy || waitSeconds > 0 || refusal?.kind === "disabled";
+  const refused = waitSeconds > 0 || refusal?.kind === "disabled" || refusal?.kind === "failed";
+  const idle = refused ? "" : "Todavía no has provocado ninguna caída.";
 
   return (
-    <section className={styles.fault} aria-labelledby="fault-title">
-      <h2 id="fault-title">Provocar una caída</h2>
-      <p>Se cae un worker de seguimiento y otro tiene que quedarse con sus particiones.</p>
+    <section className={section.section} aria-labelledby="fault-title">
+      <h2 id="fault-title" className={section.title}>
+        Provocar una caída
+      </h2>
+      <p className={styles.intro}>Se cae un worker de seguimiento y otro tiene que quedarse con sus particiones.</p>
       <button type="button" className={styles.button} disabled={blocked} onClick={() => crash.mutate()}>
         Tumbar un worker
       </button>
-      <p role="status" className={styles.outcome}>
-        {outcomeOf(recovery)}
-      </p>
-      <div role="status">
-        {waitSeconds > 0 && <p>Hubo un fallo hace poco. Espera {waitSeconds} s para pedir otro.</p>}
-        {refusal?.kind === "disabled" && <p>La provocación de fallos está desactivada en este servidor.</p>}
-        {refusal?.kind === "failed" && <p>No se pudo pedir el fallo. Prueba de nuevo.</p>}
+      <div className={styles.result}>
+        <p role="status">{recovery ? outcomeOf(recovery) : idle}</p>
+        <div role="status">
+          {waitSeconds > 0 && <p>Hubo un fallo hace poco. Espera {waitSeconds} s para pedir otro.</p>}
+          {refusal?.kind === "disabled" && <p>La provocación de fallos está desactivada en este servidor.</p>}
+          {refusal?.kind === "failed" && <p>No se pudo pedir el fallo. Prueba de nuevo.</p>}
+        </div>
       </div>
     </section>
   );

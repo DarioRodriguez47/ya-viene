@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { AccuracyBucket, AccuracyReport } from "@yaviene/client";
 import { useServices } from "../../shared/services";
+import section from "./Section.module.css";
 import styles from "./Accuracy.module.css";
 
 const REFRESH_MS = 10_000;
@@ -24,8 +25,10 @@ export function Accuracy() {
   });
 
   return (
-    <section className={styles.accuracy} aria-labelledby="accuracy-title">
-      <h2 id="accuracy-title">Precisión medida</h2>
+    <section className={section.section} aria-labelledby="accuracy-title">
+      <h2 id="accuracy-title" className={section.title}>
+        Precisión medida
+      </h2>
       {report.isError && (
         <p role="status" className={styles.stale}>
           {report.data
@@ -57,7 +60,7 @@ function Report({ report }: { readonly report: AccuracyReport }) {
         {observedArrivals} llegadas observadas en los últimos {windowMinutes} min. El objetivo es que el 80 %
         caiga dentro del rango.
       </p>
-      <table className={styles.table}>
+      <table className={`${section.table} ${section.figures} ${styles.table}`} aria-labelledby="accuracy-title">
         <thead>
           <tr>
             <th scope="col">Antelación</th>
@@ -71,10 +74,10 @@ function Report({ report }: { readonly report: AccuracyReport }) {
           {buckets.map((bucket) => (
             <tr key={bucket.horizonMinutes}>
               <th scope="row">{HORIZON_WORD[bucket.horizonMinutes]}</th>
-              <td>{seconds(bucket.meanAbsoluteErrorSeconds)}</td>
-              <td>{seconds(bucket.baselineErrorSeconds)}</td>
-              <td>{Math.round(bucket.intervalCoverage * 100)} %</td>
-              <td>{bucket.samples}</td>
+              <td data-label="Error medio">{seconds(bucket.meanAbsoluteErrorSeconds)}</td>
+              <td data-label="Error a 18 km/h fijos">{seconds(bucket.baselineErrorSeconds)}</td>
+              <td data-label="Dentro del rango">{Math.round(bucket.intervalCoverage * 100)} %</td>
+              <td data-label="Muestras">{bucket.samples}</td>
             </tr>
           ))}
         </tbody>

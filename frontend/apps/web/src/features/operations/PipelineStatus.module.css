@@ -1,49 +1,70 @@
-.status {
+.band {
   display: grid;
-  align-content: start;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--tinta);
+  color: var(--blanco);
 }
 
-.sign {
-  justify-self: start;
-  padding: var(--space-1) var(--space-5) var(--space-2);
-  background: var(--trole);
-  color: var(--blanco);
+.down strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: var(--size-2xl);
+  line-height: 1.2;
+}
+
+.reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-6);
+}
+
+/* Old data is marked with a dashed frame, not faded below AA contrast. */
+.reading[data-old="true"] {
+  padding: var(--space-3);
+  border: var(--border-strong) dashed var(--blanco);
+  border-radius: var(--radius);
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-right: auto;
   font-family: var(--font-title);
   font-size: var(--size-3xl);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.1;
 }
 
-.sign[data-status="delayed"] {
-  background: var(--tinta);
+.square {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-.sign[data-status="stopped"] {
-  background: var(--ecovia);
-}
-
-.count {
+.buses {
   font-family: var(--font-title);
-  font-size: var(--size-2xl);
-  font-weight: 800;
+  font-size: var(--size-l);
+  font-weight: 700;
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
+.movement {
+  font-size: var(--size-s);
 }
 
-.table caption {
-  padding-block: var(--space-2);
-  font-weight: 600;
-  text-align: left;
-}
+@media (max-width: 43.75rem) {
+  .band {
+    padding-inline: var(--space-4);
+  }
 
-.table th,
-.table td {
-  padding: var(--space-2) var(--space-3) var(--space-2) 0;
-  border-bottom: 1px solid var(--borde);
-  text-align: left;
-  font-variant-numeric: tabular-nums;
+  .reading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .state {
+    font-size: var(--size-2xl);
+  }
 }
