@@ -23,4 +23,4 @@ class Activity:
 
     def active_vehicles(self, now: datetime) -> int:
         self._positions.drop_expired(now)
-        return len(self._positions.current(now))
+        return len(self._positions)

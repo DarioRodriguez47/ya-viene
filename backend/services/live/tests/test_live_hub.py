@@ -206,3 +206,19 @@ def test_activity_counts_the_whole_fleet(move: Any, activity: Activity, clock: F
     assert activity.active_vehicles(clock.now()) == 2
     assert activity.active_vehicles(start + timedelta(seconds=60)) == 0
     assert activity.last_movement_at == start
+
+
+async def test_messages_carry_the_data_of_the_event_as_it_was(
+    hub: LiveHub, clock: FakeClock, moved: Any, predicted: Any
+) -> None:
+    client = hub.subscribe(LINE)
+    position, arrivals = moved(clock.now()), predicted(clock.now())
+    EventHandler(hub).handle(Channel.VEHICLES_MOVED, position.to_json())
+    EventHandler(hub).handle(Channel.ARRIVALS_PREDICTED, arrivals.to_json())
+
+    _, vehicle_message, arrivals_message = await received(client)
+    snapshot = (await received(hub.subscribe(LINE)))[0]
+
+    sent = [json.loads(event.to_json())["data"] for event in (position, arrivals)]
+    assert [vehicle_message["vehicle"], arrivals_message["arrivals"]] == sent
+    assert [*snapshot["vehicles"], *snapshot["arrivals"]] == sent

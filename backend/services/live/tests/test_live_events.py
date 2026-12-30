@@ -35,7 +35,11 @@ def test_malformed_events_are_skipped(raw: str | None) -> None:
     assert hub.positions == []
 
 
-def test_the_trace_of_the_event_is_continued(moved: Any) -> None:
+@pytest.mark.parametrize(("endpoint", "trace_id"), [("http://collector", TRACE_ID), ("", "0" * 32)])
+def test_the_trace_of_the_event_is_continued_only_with_telemetry_on(
+    moved: Any, monkeypatch: pytest.MonkeyPatch, endpoint: str, trace_id: str
+) -> None:
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", endpoint)
     hub = RecordingHub()
     event = moved(FakeClock().now()).model_copy(
         update={"traceparent": f"00-{TRACE_ID}-b7ad6b7169203331-01"}
@@ -43,7 +47,7 @@ def test_the_trace_of_the_event_is_continued(moved: Any) -> None:
 
     EventHandler(hub).handle(Channel.VEHICLES_MOVED, event.to_json())  # type: ignore[arg-type]
 
-    assert hub.trace_ids == [TRACE_ID]
+    assert hub.trace_ids == [trace_id]
 
 
 class FlakyRedis:

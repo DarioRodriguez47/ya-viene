@@ -2,9 +2,11 @@
 
 import logging
 from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 
 from opentelemetry import metrics, trace
 from pydantic import ValidationError
+from yaviene_platform import telemetry
 from yaviene_platform.clock import Clock, SystemClock
 from yaviene_platform.contracts import (
     ArrivalsPredicted,
@@ -14,10 +16,9 @@ from yaviene_platform.contracts import (
     VehicleMoved,
     event_from_json,
 )
-from yaviene_platform.telemetry import extract_context
 
 from live.application.hub import LiveHub
-from live.domain.values import Arrival, Direction, VehicleArrivals, VehiclePosition
+from live.domain.values import VehicleArrivals, VehiclePosition
 
 _logger = logging.getLogger(__name__)
 _tracer = trace.get_tracer(__name__)
@@ -33,6 +34,8 @@ class EventHandler:
     def __init__(self, hub: LiveHub, clock: Clock | None = None) -> None:
         self._hub = hub
         self._clock = clock or SystemClock()
+        # Even a span that records nothing costs, and this runs for every event.
+        self._traced = telemetry.enabled()
         self._appliers: dict[Channel, Callable[[Event[VehicleData]], None]] = {
             Channel.VEHICLES_MOVED: self._move,
             Channel.ARRIVALS_PREDICTED: self._predict,
@@ -45,10 +48,17 @@ class EventHandler:
         except ValidationError as error:
             _logger.warning("skipping a malformed event of %s: %s", channel, error)
             return
-        with _tracer.start_as_current_span(
-            f"show {channel}", context=extract_context(event), kind=trace.SpanKind.CONSUMER
-        ):
+        with self._span(channel, event):
             self._appliers[channel](event)
+
+    def _span(self, channel: Channel, event: Event[VehicleData]) -> AbstractContextManager[object]:
+        if not self._traced:
+            return nullcontext()
+        return _tracer.start_as_current_span(
+            f"show {channel}",
+            context=telemetry.extract_context(event),
+            kind=trace.SpanKind.CONSUMER,
+        )
 
     def _move(self, event: Event[VehicleData]) -> None:
         assert isinstance(event.data, VehicleMoved)
@@ -62,28 +72,11 @@ class EventHandler:
 
 def _position(data: VehicleMoved) -> VehiclePosition:
     return VehiclePosition(
-        data.vehicle_id,
-        data.trip_id,
-        data.line_id,
-        Direction(data.direction),
-        data.recorded_at,
-        data.latitude,
-        data.longitude,
-        data.speed_kmh,
-        data.progress_meters,
-        data.off_route_meters,
+        data.vehicle_id, data.trip_id, data.line_id, data.recorded_at, data.model_dump_json()
     )
 
 
 def _arrivals(data: ArrivalsPredicted) -> VehicleArrivals:
     return VehicleArrivals(
-        data.vehicle_id,
-        data.trip_id,
-        data.line_id,
-        Direction(data.direction),
-        data.based_on,
-        tuple(
-            Arrival(item.stop_id, item.earliest_at, item.expected_at, item.latest_at)
-            for item in data.arrivals
-        ),
+        data.vehicle_id, data.trip_id, data.line_id, data.based_on, data.model_dump_json()
     )

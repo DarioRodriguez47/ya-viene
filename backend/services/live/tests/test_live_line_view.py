@@ -3,7 +3,7 @@ from uuid import UUID
 
 import pytest
 from live.domain.line_view import LineView
-from live.domain.values import Direction, VehicleArrivals, VehiclePosition
+from live.domain.values import VehicleArrivals, VehiclePosition
 
 T0 = datetime(2026, 1, 5, 8, tzinfo=UTC)
 
@@ -13,13 +13,11 @@ def at(seconds: float) -> datetime:
 
 
 def position(seconds: float, vehicle: str = "bus", trip: int = 1) -> VehiclePosition:
-    return VehiclePosition(
-        vehicle, UUID(int=trip), "line", Direction.NORTHBOUND, at(seconds), -0.2, -78.5, 20, 100, 0
-    )
+    return VehiclePosition(vehicle, UUID(int=trip), "line", at(seconds), "{}")
 
 
 def arrivals(seconds: float, vehicle: str = "bus", trip: int = 1) -> VehicleArrivals:
-    return VehicleArrivals(vehicle, UUID(int=trip), "line", Direction.NORTHBOUND, at(seconds), ())
+    return VehicleArrivals(vehicle, UUID(int=trip), "line", at(seconds), "{}")
 
 
 def test_the_snapshot_holds_the_latest_state_of_each_vehicle() -> None:

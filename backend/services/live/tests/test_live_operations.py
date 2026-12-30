@@ -7,7 +7,7 @@ from httpx import ASGITransport, AsyncClient
 from live.application.operations import GetPipeline, RequestFault
 from live.domain.activity import Activity
 from live.domain.pipeline import ConsumerProgress, PartitionOwner, pipeline_status
-from live.domain.values import Direction, VehiclePosition
+from live.domain.values import VehiclePosition
 from live.entrypoints.http import create_app
 from live.entrypoints.operations import operations_router
 from redis.exceptions import ConnectionError as RedisConnectionError
@@ -91,9 +91,7 @@ def test_status(silence: int | None, lag: int, status: str) -> None:
 async def test_the_pipeline_report(
     client: AsyncClient, activity: Activity, clock: FakeClock
 ) -> None:
-    position = VehiclePosition(
-        "BUS-1", UUID(int=1), "x", Direction.NORTHBOUND, clock.now(), 0, 0, 0, 0, 0
-    )
+    position = VehiclePosition("BUS-1", UUID(int=1), "x", clock.now(), "{}")
     activity.record(position, clock.now())
 
     report = (await client.get("/v1/operations/pipeline")).json()

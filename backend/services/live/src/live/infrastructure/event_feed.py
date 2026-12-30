@@ -70,8 +70,10 @@ class RedisEventFeed:
             await self._deliver(stream, entries)
 
     async def _deliver(self, stream: str, entries: Any) -> None:
-        for entry_id, fields in entries:
-            self._sink(self._channels[stream], fields.get(EVENT_FIELD))
-            self._cursors[stream] = entry_id
-            # Lets the clients' senders drain before the next event is queued.
+        for first in range(0, len(entries), _READ_COUNT):
+            for entry_id, fields in entries[first : first + _READ_COUNT]:
+                self._sink(self._channels[stream], fields.get(EVENT_FIELD))
+                self._cursors[stream] = entry_id
+            # Lets the clients' senders drain before their queues fill. Once per batch: a turn
+            # of the loop for every event was itself a noticeable cost.
             await asyncio.sleep(0)
