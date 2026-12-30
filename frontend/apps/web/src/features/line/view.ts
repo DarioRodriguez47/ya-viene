@@ -18,6 +18,8 @@ export interface Box {
 export interface Size {
   readonly width: number;
   readonly height: number;
+  /** How much larger than usual the page's text is; names grow with it. */
+  readonly textScale?: number;
 }
 
 export interface Frame {
@@ -129,4 +131,27 @@ export function blend(from: View, to: View, share: number): View {
     y: from.y + (to.y - from.y) * share,
     width: from.width * (to.width / from.width) ** share,
   };
+}
+
+export interface Shift {
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+}
+
+/** How to move a picture painted for `painted`, in pixels around its centre, to show `view`. */
+export function backdropShift(painted: View, view: View, frame: Frame): Shift {
+  const unit = unitsPerPixel(view, frame);
+  return {
+    x: (painted.x - view.x) / unit,
+    y: (painted.y - view.y) / unit,
+    scale: painted.width / view.width,
+  };
+}
+
+/** Whether a picture twice the panel still covers it, without being stretched past reading. */
+export function coversPanel({ x, y, scale }: Shift, { panel }: Frame): boolean {
+  const spareX = ((2 * scale - 1) * panel.width) / 2;
+  const spareY = ((2 * scale - 1) * panel.height) / 2;
+  return scale <= 4 && Math.abs(x) <= spareX && Math.abs(y) <= spareY;
 }

@@ -1,9 +1,9 @@
-import { FONT_SIZE, LINE_HEIGHT, type PlacedLabel } from "./placeLabels";
+import type { PlacedLabel } from "./placeLabels";
 import styles from "./RouteMap.module.css";
 
 /** A name drawn in pixels of the panel; the chosen stop's carries its yellow tag. */
 export function RouteLabel({ label }: { readonly label: PlacedLabel }) {
-  const { box, lines, x, firstY, anchor, chosen = false } = label;
+  const { box, lines, x, firstY, anchor, fontSize, lineHeight, chosen = false } = label;
   return (
     <g data-testid="map-label">
       {chosen && (
@@ -16,9 +16,9 @@ export function RouteLabel({ label }: { readonly label: PlacedLabel }) {
           rx={5}
         />
       )}
-      <text className={chosen ? styles.chosenLabel : styles.label} textAnchor={anchor} fontSize={FONT_SIZE}>
+      <text className={chosen ? styles.chosenLabel : styles.label} textAnchor={anchor} fontSize={fontSize}>
         {lines.map((line, index) => (
-          <tspan key={line} x={x} y={firstY + index * LINE_HEIGHT} dominantBaseline="central">
+          <tspan key={line} x={x} y={firstY + index * lineHeight} dominantBaseline="central">
             {line}
           </tspan>
         ))}

@@ -6,7 +6,12 @@
 }
 
 .title {
-  padding: var(--space-3) var(--space-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-bottom: var(--border-thin) solid var(--borde);
 }
 
@@ -14,12 +19,51 @@
   font-size: var(--size-l);
 }
 
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.controls button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: var(--border-strong) solid var(--tinta);
+  border-radius: var(--radius);
+  background: var(--blanco);
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-weight: 700;
+}
+
 .canvas {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
   position: relative;
   overflow: hidden;
   min-height: 0;
   flex: 1;
   background: var(--papel-hondo);
+}
+
+/* With the whole line on screen, a finger over the map scrolls the page. */
+.canvas.whole {
+  touch-action: pan-x pan-y;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+/* Drawn over the map, which would hide an outline of the panel itself. */
+.canvas:focus-visible::after {
+  position: absolute;
+  border: var(--focus);
+  content: "";
+  inset: 0;
+  pointer-events: none;
 }
 
 .north,
@@ -52,6 +96,16 @@
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Moved as one picture while the view moves; the panel clips it. */
+.backdrop {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  will-change: transform;
 }
 
 .route {

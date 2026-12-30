@@ -11,8 +11,15 @@ export function usePanelSize(panel: RefObject<HTMLElement | null>): Size {
     if (!element) return;
     const measure = () => {
       const { width, height } = element.getBoundingClientRect();
+      const rootPixels = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+      // A larger text also grows the header above the panel, so the observer sees the change.
+      const textScale = rootPixels > 0 ? rootPixels / 16 : 1;
       if (width > 0 && height > 0) {
-        setSize((last) => (last.width === width && last.height === height ? last : { width, height }));
+        setSize((last) =>
+          last.width === width && last.height === height && last.textScale === textScale
+            ? last
+            : { width, height, textScale },
+        );
       }
     };
     measure();

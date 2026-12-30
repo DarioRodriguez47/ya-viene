@@ -26,21 +26,44 @@ export interface PlacedLabel extends LabelRequest {
   readonly firstY: number;
   readonly anchor: "start" | "end";
   readonly box: Box;
+  readonly fontSize: number;
+  readonly lineHeight: number;
 }
 
 /** Beside its point, on one side of it. */
 function beside(request: LabelRequest, side: 1 | -1, panel: Size): PlacedLabel {
   const { at, name, grows } = request;
+  const scale = panel.textScale ?? 1;
+  const fontSize = FONT_SIZE * scale;
+  const lineHeight = LINE_HEIGHT * scale;
   const room = (side === 1 ? panel.width - at.x : at.x) - GAP - PADDING - EDGE;
-  const lines = wrapLabel(name, room, FONT_SIZE);
+  const lines = wrapLabel(name, room, fontSize);
   const x = at.x + side * GAP;
-  const extra = (lines.length - 1) * LINE_HEIGHT;
+  const extra = (lines.length - 1) * lineHeight;
   const firstY = at.y - { up: extra, down: 0, both: extra / 2 }[grows];
-  const width = Math.max(...lines.map((line) => textWidth(line, FONT_SIZE))) + 2 * PADDING;
+  const width = Math.max(...lines.map((line) => textWidth(line, fontSize))) + 2 * PADDING;
   const left = side === 1 ? x - PADDING : x + PADDING - width;
-  const top = firstY - LINE_HEIGHT / 2 - PADDING / 2;
-  const box = { left, top, right: left + width, bottom: top + lines.length * LINE_HEIGHT + PADDING };
-  return { ...request, lines, x, firstY, anchor: side === 1 ? "start" : "end", box };
+  const top = firstY - lineHeight / 2 - PADDING / 2;
+  const box = { left, top, right: left + width, bottom: top + lines.length * lineHeight + PADDING };
+  return { ...request, lines, x, firstY, anchor: side === 1 ? "start" : "end", box, fontSize, lineHeight };
+}
+
+/** The same label moved, to stay whole inside the panel or to get out of another's way. */
+function moved(label: PlacedLabel, dx: number, dy: number): PlacedLabel {
+  const { left, top, right, bottom } = label.box;
+  const box = { left: left + dx, top: top + dy, right: right + dx, bottom: bottom + dy };
+  return { ...label, x: label.x + dx, firstY: label.firstY + dy, box };
+}
+
+/** Where a required name may also go: pushed inside the panel, then a step up or down. */
+function elsewhere(options: readonly PlacedLabel[], panel: Size): PlacedLabel[] {
+  return [0, -1, 1, -2, 2].flatMap((steps) =>
+    options.map((label) => {
+      const { left, right, top, bottom } = label.box;
+      const dx = Math.max(-left, 0) - Math.max(right - panel.width, 0);
+      return moved(label, dx, steps * (bottom - top));
+    }),
+  );
 }
 
 const overlaps = (a: Box, b: Box) =>
@@ -61,9 +84,11 @@ export function placeLabels(
     // The side with more room first.
     const side = request.at.x > panel.width / 2 ? -1 : 1;
     const options = [beside(request, side, panel), beside(request, side === 1 ? -1 : 1, panel)];
-    const fit =
-      options.find((label) => inside(label.box, panel) && free(label.box)) ??
-      (request.required ? options[0] : undefined);
+    let fit = options.find((label) => inside(label.box, panel) && free(label.box));
+    if (!fit && request.required) {
+      const others = elsewhere(options, panel);
+      fit = others.find((label) => free(label.box)) ?? others[0];
+    }
     if (fit) placed.push(fit);
   }
   return placed;

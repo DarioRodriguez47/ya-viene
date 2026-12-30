@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { capture } from "./support";
+import { capture, expectAccessible } from "./support";
 
 const streets = (page: Page) => page.getByTestId("streets");
 const panel = (page: Page) => page.getByTestId("map-panel");
@@ -47,4 +47,109 @@ test("a background that does not load leaves the plain panel with the route", as
 
   await expect(page.getByRole("img", { name: /Trazado real/ }).locator("polyline")).toBeAttached();
   await expect(streets(page)).toHaveCount(0);
+});
+
+const drawing = (page: Page) => page.getByRole("img", { name: /Trazado real/ });
+const viewBox = async (page: Page) => String(await drawing(page).getAttribute("viewBox"));
+const scrolled = (page: Page) => page.evaluate(() => window.scrollY);
+
+/** Opens the line with the map in the middle of the window, and returns the middle of the map. */
+async function middleOfMap(page: Page) {
+  await page.goto("/linea/trole-c1");
+  await expect(streets(page)).toBeAttached();
+  await panel(page).evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const box = await boxOf(panel(page));
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+test("a plain wheel scrolls the page, and Ctrl with the wheel zooms", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone has no wheel");
+  await page.setViewportSize({ width: 800, height: 600 });
+  const { x, y } = await middleOfMap(page);
+  const opened = await viewBox(page);
+  const top = await scrolled(page);
+  await page.mouse.move(x, y);
+
+  await page.mouse.wheel(0, -120);
+  await expect.poll(() => scrolled(page)).toBeLessThan(top);
+  expect(await viewBox(page)).toBe(opened);
+
+  await page.mouse.move(x, y + (top - (await scrolled(page))));
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -120);
+  await page.keyboard.up("Control");
+  await expect.poll(() => viewBox(page)).not.toBe(opened);
+});
+
+/** Real touches, as many as the points given, moved together from one place to another. */
+async function touchScreen(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  return async (from: { x: number; y: number }[], to: { x: number; y: number }[]) => {
+    const at = (share: number) =>
+      from.map((start, id) => ({
+        id,
+        x: start.x + ((to[id]?.x ?? start.x) - start.x) * share,
+        y: start.y + ((to[id]?.y ?? start.y) - start.y) * share,
+      }));
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
+    for (let step = 1; step <= 8; step += 1) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(step / 8) });
+      await page.waitForTimeout(30);
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+}
+
+test("one finger scrolls the page on the whole line, and moves the map up close", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "touch only");
+  const fingers = await touchScreen(page);
+  const { x, y } = await middleOfMap(page);
+  const window = page.viewportSize();
+  expect((await boxOf(panel(page))).height).toBeLessThanOrEqual((window?.height ?? 0) * 0.7);
+
+  const opened = await viewBox(page);
+  const top = await scrolled(page);
+  // The map is last on a phone, so the page can only be taken back up.
+  await fingers([{ x, y }], [{ x, y: y + 120 }]);
+  await expect.poll(() => scrolled(page)).toBeLessThan(top);
+  expect(await viewBox(page)).toBe(opened);
+
+  await panel(page).evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const apart = (half: number) => [
+    { x, y: y - half },
+    { x, y: y + half },
+  ];
+  await fingers(apart(40), apart(150));
+  await expect.poll(() => viewBox(page)).not.toBe(opened);
+
+  const near = await viewBox(page);
+  const before = await scrolled(page);
+  await fingers([{ x, y }], [{ x, y: y + 120 }]);
+  await expect.poll(() => viewBox(page)).not.toBe(near);
+  expect(await scrolled(page)).toBe(before);
+});
+
+test("the map is dragged with the mouse, and its buttons are large enough", async ({ page, isMobile }) => {
+  const { x, y } = await middleOfMap(page);
+  for (const name of ["Acercar el mapa", "Alejar el mapa", "Ver toda la línea"]) {
+    const box = await boxOf(page.getByRole("button", { name }));
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  test.skip(isMobile, "a phone has no mouse");
+
+  const opened = await viewBox(page);
+  await page.getByRole("button", { name: "Acercar el mapa" }).click();
+  await expect.poll(() => viewBox(page)).not.toBe(opened);
+  await page.waitForTimeout(500);
+  const near = await viewBox(page);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + 40, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => viewBox(page)).not.toBe(near);
+  await expect.poll(() => spare(page)).toBeGreaterThanOrEqual(0);
+  await expectAccessible(page);
 });

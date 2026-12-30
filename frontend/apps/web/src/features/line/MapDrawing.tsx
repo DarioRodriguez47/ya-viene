@@ -6,7 +6,6 @@ import type { MapModel } from "./mapModel";
 import type { Point } from "./projection";
 import { RouteLabel } from "./RouteLabel";
 import styles from "./RouteMap.module.css";
-import { StreetLayer } from "./Streets";
 import { toDrawing, unitsPerPixel, viewBox, type Frame, type View } from "./view";
 
 interface MapDrawingProps {
@@ -32,7 +31,6 @@ export function MapDrawing({ line, direction, model, view, frame, vehicles, sele
       role="img"
       aria-label={`Trazado real de la línea ${line.code} hacia el ${DIRECTION_WORD[direction]}`}
     >
-      <StreetLayer src="/map/streets.svg" project={model.project} />
       <polyline className={styles.route} points={model.path.map(({ x, y }) => `${x},${y}`).join(" ")} />
       {model.stops.map((stop) => (
         <circle key={stop.id} className={styles.stop} transform={place(stop.at)} r={3.5} />
