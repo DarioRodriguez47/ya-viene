@@ -1,5 +1,6 @@
 /* What the sections of the operations page share: their title and their tables. */
 .section {
+  container-type: inline-size;
   display: grid;
   align-content: start;
   min-width: 0;

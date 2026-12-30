@@ -51,9 +51,12 @@
 
 @media (min-width: 43.75rem) {
   .signs li {
-    flex-basis: 9rem;
+    flex-basis: 7.5rem;
   }
+}
 
+/* Code beside the text only where three signs have room for it. */
+@media (min-width: 68.75rem) {
   .sign {
     flex-direction: row;
     align-items: center;

@@ -1,4 +1,5 @@
 import type { Pipeline } from "@yaviene/client";
+import styles from "./Queue.module.css";
 import section from "./Section.module.css";
 
 const GROUP_WORD: Record<Pipeline["consumers"][number]["group"], string> = {
@@ -12,7 +13,7 @@ export function Queue({ consumers }: { readonly consumers: Pipeline["consumers"]
       <h2 id="queue-title" className={section.title}>
         Cola de cada consumidor
       </h2>
-      <table className={`${section.table} ${section.figures}`} aria-labelledby="queue-title">
+      <table className={`${section.table} ${section.figures} ${styles.table}`} aria-labelledby="queue-title">
         <thead>
           <tr>
             <th scope="col">Consumidor</th>
@@ -24,8 +25,8 @@ export function Queue({ consumers }: { readonly consumers: Pipeline["consumers"]
           {consumers.map(({ group, lag, pending }) => (
             <tr key={group}>
               <th scope="row">{GROUP_WORD[group]}</th>
-              <td>{lag}</td>
-              <td>{pending}</td>
+              <td data-label="Atraso">{lag}</td>
+              <td data-label="Sin confirmar">{pending}</td>
             </tr>
           ))}
         </tbody>

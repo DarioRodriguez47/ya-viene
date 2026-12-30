@@ -1,6 +1,6 @@
 .thread {
   /* Where the line runs, from the left edge of a row; buses ride on it. */
-  --line: 3.75rem;
+  --line: min(3.75rem, 18vw);
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -17,7 +17,7 @@
 .scroller {
   min-height: 0;
   flex: 1;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) min(var(--space-4), 5vw);
 }
 
 .track {
@@ -30,6 +30,7 @@
 .stops {
   display: grid;
   width: 100%;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: repeat(var(--rows), minmax(2.75rem, 1fr));
 }
 
@@ -41,10 +42,11 @@
   position: relative;
   display: flex;
   width: 100%;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--line) + var(--space-5));
+  padding: var(--space-1) var(--space-2) var(--space-1) calc(var(--line) + min(var(--space-5), 6vw));
   border: var(--border-thin) solid transparent;
   border-radius: var(--radius);
   cursor: pointer;
@@ -102,6 +104,7 @@
 .name {
   min-width: 0;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .stop:hover .name {
@@ -138,7 +141,7 @@
 .bus {
   position: absolute;
   top: 0;
-  left: calc(var(--line) - var(--lane) * 1.375rem);
+  left: calc(var(--line) - var(--lane) * min(1.375rem, 7vw));
   width: 1.625rem;
   transform: translate(-50%, -50%);
 }

@@ -1,0 +1,36 @@
+/* With large text on a narrow screen the columns do not fit: each consumer becomes a block. */
+@container (max-width: 16rem) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table tbody th {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    padding-block: var(--space-2);
+  }
+
+  .table tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+    padding: var(--space-1) 0 0;
+  }
+
+  .table td::before {
+    color: var(--tinta-suave);
+    content: attr(data-label);
+    font-family: var(--font-text);
+    font-weight: 500;
+  }
+}
