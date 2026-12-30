@@ -6,7 +6,7 @@
 - Ajustes solicitados:
 
 ## Agente Frontend
-- Tareas asignadas: 1.1, 2.1, 2.2, 2.3, 3.1
+- Tareas asignadas: 1.1, 2.1, 2.2, 2.3, 2.4, 3.1
 - Hecho: 1.1 (tokens, fuentes, base, encabezado, `Notice`, `Arrow` y prueba e2e de origen propio); lint, tipos, unit, build y Playwright pasan.
 - Decisiones / bloqueos: sin bloqueos.
   - Los colores de sistema son `--system` y `--system-light`, definidos solo en `tokens.css` sobre `data-system`.

@@ -26,7 +26,11 @@ The arrivals block SHALL say what is happening when there is no arrival to show,
 
 #### Scenario: No stop chosen
 - **WHEN** no stop is chosen
-- **THEN** the block asks for one and is not yellow
+- **THEN** the block asks for one, is not yellow, and shows how many buses of the line run in that direction and between which stops each one is
+
+#### Scenario: Bus without prediction
+- **WHEN** a bus is heading to the stop but no prediction has arrived yet
+- **THEN** the block says the arrival is being calculated instead of saying that no bus is coming
 
 #### Scenario: No buses
 - **WHEN** no bus is heading to the stop
@@ -57,6 +61,13 @@ The operations page SHALL give each worker a symbol of its own, and SHALL tell a
 #### Scenario: Server down
 - **WHEN** the server does not answer
 - **THEN** the status band says so and the last data is marked as old
+
+### Requirement: Recognisable tab
+Each page SHALL have an icon and a title of its own.
+
+#### Scenario: Several tabs
+- **WHEN** a passenger has a line with a chosen stop and the operations page open
+- **THEN** each tab title says which line and stop, or that it is the operations page
 
 ### Requirement: Any screen
 The web SHALL work from 320 to 1920 pixels wide and with text at 200 % without cut text or sideways scrolling, SHALL meet WCAG AA contrast, and SHALL NOT load fonts, styles or scripts from other sites.

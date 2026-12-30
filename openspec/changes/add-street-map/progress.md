@@ -1,8 +1,8 @@
 # Progreso
 
 ## Aprobación de especificación
-- Estado: pendiente   <!-- pendiente | ajustes | aprobado -->
-- Aprobado por (Negocio / Dev):
+- Estado: aprobado   <!-- pendiente | ajustes | aprobado -->
+- Aprobado por (Negocio / Dev): DarioRodriguez47, aprobado por chat tras ver el resumen del plan (2026-12-30T02:17:42.023Z)
 - Ajustes solicitados:
 
 ## Agente Backend
