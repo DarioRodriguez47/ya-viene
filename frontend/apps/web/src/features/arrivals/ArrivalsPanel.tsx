@@ -6,8 +6,9 @@ import {
   type Stop,
   type StopArrival,
 } from "@yaviene/client";
+import type { ReactNode } from "react";
 import { DIRECTION_WORD, OPPOSITE } from "../../shared/labels";
-import { Notice } from "../../shared/Notice";
+import { formatClock } from "../../shared/time";
 import type { Candidate } from "./announcement";
 import { Announcer } from "./Announcer";
 import { ArrivalList } from "./ArrivalList";
@@ -34,6 +35,9 @@ export function ArrivalsPanel(props: ArrivalsPanelProps) {
   const serverNow = now + live.clockOffsetMs;
   const stop = stops.find((candidate) => candidate.id === selectedId);
   const loaded = live.updatedAt !== null;
+  const offline = live.status === "reconnecting";
+  const staleSince =
+    offline && live.updatedAt !== null ? formatClock(live.updatedAt + live.clockOffsetMs) : null;
   const arrivals = stop ? arrivalsForStop(live.data, stop.id, serverNow).slice(0, SHOWN) : [];
 
   return (
@@ -55,6 +59,8 @@ export function ArrivalsPanel(props: ArrivalsPanelProps) {
       <Body
         stop={stop}
         loaded={loaded}
+        offline={offline}
+        staleSince={staleSince}
         arrivals={arrivals}
         now={serverNow}
         otherWay={{
@@ -78,22 +84,48 @@ function announce(stop: Stop, [next]: readonly StopArrival[]): Candidate {
 interface BodyProps {
   readonly stop: Stop | undefined;
   readonly loaded: boolean;
+  readonly offline: boolean;
+  readonly staleSince: string | null;
   readonly arrivals: readonly StopArrival[];
   readonly now: number;
   readonly otherWay: { readonly label: string; onClick(): void };
 }
 
-function Body({ stop, loaded, arrivals, now, otherWay }: BodyProps) {
+function Body({ stop, loaded, offline, staleSince, arrivals, now, otherWay }: BodyProps) {
   if (!stop) {
-    return <p className={styles.hint}>Elige tu parada aquí o tócala en el recorrido.</p>;
-  }
-  if (!loaded) return <p className={styles.hint}>Buscando buses</p>;
-  if (!arrivals.length) {
     return (
-      <Notice title="Ningún bus viene hacia esta parada." action={otherWay}>
-        Espera unos minutos o revisa el otro sentido.
-      </Notice>
+      <Block title="Elige tu parada">
+        <p>Elige tu parada aquí o tócala en el recorrido.</p>
+      </Block>
     );
   }
-  return <ArrivalList arrivals={arrivals} now={now} />;
+  if (!loaded) return <Block title={offline ? "Sin conexión" : "Buscando buses"} />;
+  if (!arrivals.length) {
+    return (
+      <Block title="Ningún bus en camino" role="status">
+        <p>Ningún bus viene hacia esta parada.</p>
+        <p>Espera unos minutos o revisa el otro sentido.</p>
+        <button type="button" className={styles.action} onClick={otherWay.onClick}>
+          {otherWay.label}
+        </button>
+      </Block>
+    );
+  }
+  return <ArrivalList arrivals={arrivals} now={now} staleSince={staleSince} />;
+}
+
+interface BlockProps {
+  readonly title: string;
+  readonly role?: "status";
+  readonly children?: ReactNode;
+}
+
+/** Takes the place of the next arrival when there is none to show. */
+function Block({ title, role, children }: BlockProps) {
+  return (
+    <div className={styles.block} role={role}>
+      <p className={styles.title}>{title}</p>
+      {children}
+    </div>
+  );
 }
