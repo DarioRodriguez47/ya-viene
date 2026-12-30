@@ -50,3 +50,5 @@
 {"ts":"2026-12-30T02:17:42.027Z","change":"add-street-map","event":"approved","by":"DarioRodriguez47, aprobado por chat tras ver el resumen del plan"}
 {"ts":"2026-12-30T02:18:29.051Z","change":"redesign-web-app","event":"task_done","task":"2.2","agente":"frontend"}
 {"ts":"2026-12-30T02:18:30.440Z","change":"redesign-web-app","event":"review_comment"}
+{"ts":"2026-12-30T02:18:55.085Z","change":"add-street-map","event":"worktree","task":"1.1","agente":"backend"}
+{"ts":"2026-12-30T02:21:44.763Z","change":"redesign-web-app","event":"task_done","task":"2.3","agente":"frontend"}

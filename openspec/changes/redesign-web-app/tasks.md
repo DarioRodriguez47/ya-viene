@@ -17,7 +17,7 @@
   - agente: frontend
   - depende de: 1.1
   - historia: H-001, H-003
-- [ ] 2.3 Rediseñar operación con franja de estado, símbolo por worker y resultado de la caída; pruebas de símbolo estable, afectada, espera y servidor caído
+- [x] 2.3 Rediseñar operación con franja de estado, símbolo por worker y resultado de la caída; pruebas de símbolo estable, afectada, espera y servidor caído
   - agente: frontend
   - depende de: 1.1
   - historia: H-003, H-004
