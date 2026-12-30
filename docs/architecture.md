@@ -5,21 +5,7 @@ Ya viene tells a passenger when the next bus reaches their stop, with a range in
 Why it is built this way, with its costs and failure modes: [case study](case-study.md). Measured
 figures: [results](results.md). What production would need: [production](production.md).
 
-```mermaid
-flowchart LR
-  SIM[simulator] -->|POST /v1/positions| ING[ingestion]
-  EDGE[edge: Caddy] -->|positions from outside| ING
-  ING -->|positions.reported| R[(Redis Streams, 8 partitions)]
-  R --> TRK[tracking x2]
-  TRK -->|vehicles.moved| R
-  R --> ARR[arrivals]
-  ARR -->|arrivals.predicted| R
-  R --> LIVE[live]
-  NET[network] --> TRK & ARR & LIVE & SIM
-  WEB[web] & MOB[mobile] --> EDGE
-  EDGE --> LIVE & NET & ARR
-  TRK & ARR & NET --> DB[(PostgreSQL + PostGIS)]
-```
+![Services, event channels and database](diagrams/architecture.en.png)
 
 Compose runs the simulator next to `ingestion`, so it skips the proxy; a real device would go
 through it. The `observability` profile adds one container with the collector, Tempo, Prometheus and
@@ -39,6 +25,11 @@ Grafana. Nothing depends on it.
 A service never reads another service's schema. Each has its own database role.
 
 ## How an event travels
+
+![BPMN process with one lane per participant](diagrams/process.en.png)
+
+Both diagrams are edited with [draw.io](https://app.diagrams.net): change the `.drawio` file in
+[diagrams](diagrams) and export it to the PNG of the same name at 150 %.
 
 - **Order.** The vehicle decides the partition, 8 per channel. Each `tracking` worker holds a 5 s
   lease per partition, so one vehicle is handled by one worker at a time ([ADR 2](adr/0002-partition-leases.md)).

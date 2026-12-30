@@ -21,6 +21,20 @@ ODbL 1.0); las posiciones, los tiempos y la precisión medida no describen el tr
 
 Caso de estudio (problema, atributos de calidad, modos de fallo): [docs/case-study.md](docs/case-study.md).
 
+[Arrancar](#arrancar) · [Qué probar](#qué-probar) · [Arquitectura](#arquitectura) ·
+[Resultados medidos](#resultados-medidos) · [Observabilidad](#observabilidad) ·
+[Comprobaciones](#comprobaciones) · [Límites](#límites)
+
+| Parte | Con qué |
+|---|---|
+| Web | React 19, Vite, TanStack Query, CSS Modules |
+| App móvil | React Native con Expo |
+| Servicios | Python, FastAPI, arquitectura hexagonal |
+| Eventos y datos | Redis Streams, PostgreSQL con PostGIS |
+| Contratos | OpenAPI, AsyncAPI y JSON Schema en [contracts/](contracts) |
+| Observabilidad | OpenTelemetry, Grafana, Tempo, Prometheus |
+| Pruebas | pytest, Vitest, Playwright con axe, k6 |
+
 ## Arrancar
 
 Necesitas Docker con Compose v2 y el puerto 8080 libre (o define `EDGE_PORT`). Los límites de
@@ -48,22 +62,19 @@ docker compose down -v    # detiene y borra las colas y la base de datos
 - **Precisión medida:** en la misma pantalla, después de unos minutos. Compara lo que se predijo
   con las llegadas observadas en la simulación.
 
-## Cómo está hecho
+## Arquitectura
 
-```mermaid
-flowchart LR
-  SIM[simulator] -->|HTTP| EDGE[edge: Caddy]
-  WEB[web / móvil] -->|REST y WebSocket| EDGE
-  EDGE --> ING[ingestion]
-  ING -->|positions.reported| R[(Redis Streams)]
-  R --> TRK[tracking x2]
-  TRK -->|vehicles.moved| R
-  R --> ARR[arrivals]
-  ARR -->|arrivals.predicted| R
-  R --> LIVE[live]
-  EDGE --> LIVE & ARR & NET[network]
-  TRK & ARR & NET --> PG[(PostgreSQL + PostGIS)]
-```
+![Servicios, canales de eventos y base de datos](docs/diagrams/architecture.es.png)
+
+Los servicios no se llaman entre sí para procesar un bus: se pasan eventos por Redis Streams. Así,
+si uno se cae, los demás siguen y él retoma lo que quedó en la cola.
+
+### De la posición de un bus a la pantalla
+
+![Proceso en notación BPMN, con un carril por participante](docs/diagrams/process.es.png)
+
+Los dos diagramas se editan con [draw.io](https://app.diagrams.net): los `.drawio` están en
+[docs/diagrams](docs/diagrams).
 
 Detalle de servicios y capas: [docs/architecture.md](docs/architecture.md). Lo único que comparten
 front end y back end está en [contracts/](contracts).
