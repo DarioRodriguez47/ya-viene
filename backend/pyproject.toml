@@ -51,6 +51,8 @@ testpaths = ["libs", "services", "architecture"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 timeout = 60
+# Starting a container on a busy machine is not the time of a test.
+timeout_func_only = true
 markers = ["integration: needs containers"]
 
 # Layering of each service. A service that does not exist yet is skipped, so listing it
