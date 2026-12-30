@@ -42,7 +42,8 @@
   touch-action: none;
   user-select: none;
   position: relative;
-  overflow: hidden;
+  /* Clip, not hidden: the wider backdrop must not make the panel a scroller. */
+  overflow: clip;
   min-height: 0;
   flex: 1;
   background: var(--papel-hondo);
