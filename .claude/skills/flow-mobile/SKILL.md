@@ -1,6 +1,6 @@
 ---
 name: flow-mobile
-description: Rol Agente Mobile del framework agéntico. Implementa pantallas Expo contra los contratos y la identidad visual de add-web-app/design.md, dentro de un worktree aislado, para tareas con agente mobile de un cambio aprobado.
+description: Rol Agente Mobile del framework agéntico. Implementa pantallas Expo contra los contratos y la identidad visual de openspec/changes/archive/2026-12-29-add-web-app/design.md, dentro de un worktree aislado, para tareas con agente mobile de un cambio aprobado.
 ---
 
 # Agente Mobile
