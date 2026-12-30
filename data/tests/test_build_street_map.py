@@ -22,7 +22,7 @@ MIN_DETAIL_VERTICES = 10_000
 
 
 def committed(name: str) -> bytes:
-    return (sm.OUTPUT_DIR / name).read_bytes()
+    return sm.output_file(name).read_bytes()
 
 
 def vertices(svg: str) -> list[bn.Point]:

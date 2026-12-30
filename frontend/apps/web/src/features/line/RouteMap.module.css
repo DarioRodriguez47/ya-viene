@@ -15,44 +15,62 @@
 }
 
 .canvas {
-  display: flex;
+  position: relative;
+  overflow: hidden;
   min-height: 0;
   flex: 1;
-  flex-direction: column;
-  padding: var(--space-3) var(--space-2);
   background: var(--papel-hondo);
 }
 
-.compass {
+.north,
+.south {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   font-size: var(--size-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
-  text-align: center;
+  pointer-events: none;
   text-transform: uppercase;
+  text-shadow:
+    0 0 3px var(--blanco),
+    0 0 3px var(--blanco),
+    0 0 6px var(--blanco);
 }
 
+.north {
+  top: var(--space-2);
+}
+
+.south {
+  bottom: var(--space-2);
+}
+
+/* Out of the flow, so the panel alone decides its size and the drawing follows. */
 .map {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  min-height: 0;
-  flex: 1;
+  height: 100%;
 }
 
 .route {
   fill: none;
   stroke: var(--system);
   stroke-linejoin: round;
-  stroke-width: 12;
+  stroke-width: 6;
+  vector-effect: non-scaling-stroke;
 }
 
 .stop,
 .terminal {
   fill: var(--blanco);
   stroke: var(--system);
-  stroke-width: 3;
+  stroke-width: 1.5;
 }
 
 .terminal {
-  stroke-width: 6;
+  stroke-width: 3;
 }
 
 .bus {
@@ -63,11 +81,20 @@
 .tag {
   fill: var(--llegada);
   stroke: var(--tinta);
-  stroke-width: 4;
+  stroke-width: 2;
 }
 
-.label {
+.label,
+.chosenLabel {
   fill: var(--tinta);
   font-family: var(--font-title);
   font-weight: 700;
+}
+
+/* A white edge keeps the text readable over any street. */
+.label {
+  paint-order: stroke;
+  stroke: var(--blanco);
+  stroke-linejoin: round;
+  stroke-width: 4;
 }
