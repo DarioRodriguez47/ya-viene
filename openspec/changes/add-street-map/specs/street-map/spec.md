@@ -40,7 +40,11 @@ The map SHALL move close to a stop when the passenger chooses it, SHALL offer bu
 The map SHALL NOT trap the scrolling of the page.
 
 #### Scenario: Wheel over the map
-- **WHEN** the passenger turns the wheel over the map without Ctrl
+- **WHEN** the passenger turns the wheel up over the map, or turns it either way with Ctrl
+- **THEN** the map zooms and the page does not move
+
+#### Scenario: Wheel down on the whole line
+- **WHEN** the passenger turns the wheel down without Ctrl over the map while it shows the whole line
 - **THEN** the page scrolls and the zoom does not change
 
 #### Scenario: Finger on the whole line

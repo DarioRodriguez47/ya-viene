@@ -113,19 +113,30 @@ describe("zoom of the map", () => {
     expect(panel().getAttribute("tabindex")).toBe("0");
   });
 
-  it("zooms with Ctrl and the wheel, and leaves a plain wheel to the page", () => {
+  it("zooms with the wheel, and leaves it to the page once there is nothing to zoom out", () => {
     render(map());
     const opened = viewBox();
+    const openedWidth = viewWidth();
+    const wheel = (init: WheelEventInit) => {
+      let left = true;
+      act(() => {
+        left = fireEvent.wheel(panel(), init);
+      });
+      return left;
+    };
 
-    expect(fireEvent.wheel(panel(), { deltaY: -100 })).toBe(true);
+    expect(wheel({ deltaY: 100 })).toBe(true);
     expect(viewBox()).toBe(opened);
 
-    let kept = true;
-    act(() => {
-      kept = fireEvent.wheel(panel(), { deltaY: -100, ctrlKey: true });
-    });
-    expect(kept).toBe(false);
-    expect(viewWidth()).toBeLessThan(Number(opened.split(" ")[2]));
+    expect(wheel({ deltaY: -100 })).toBe(false);
+    expect(viewWidth()).toBeLessThan(openedWidth);
+
+    // Close up, the wheel downwards is the map's again.
+    expect(wheel({ deltaY: 100 })).toBe(false);
+    expect(viewWidth()).toBeCloseTo(openedWidth);
+
+    expect(wheel({ deltaY: -100, ctrlKey: true })).toBe(false);
+    expect(viewWidth()).toBeLessThan(openedWidth);
   });
 
   it("moves at once when the device asks for less motion, and glides when it does not", () => {

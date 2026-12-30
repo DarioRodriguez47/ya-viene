@@ -30,7 +30,7 @@
 - Al cambiar de línea o de sentido se vuelve a la línea completa.
 - De cerca se escriben los nombres de las paradas visibles; si dos se tapan, queda la más cercana a la elegida.
 - Controles: `+`, `−` y «Ver toda la línea», de 44 px como mínimo. Con el foco en el mapa: flechas, `+`, `−` y `0`.
-- Puntero: arrastrar, pellizcar y Ctrl + rueda. Con la línea completa, un dedo desplaza la página; de cerca mueve el mapa. En celular el panel mide como máximo el 70 % del alto, para que siempre quede página que tocar.
+- Puntero: arrastrar, pellizcar y rueda, con o sin Ctrl (pedido el 2026-12-29 al probarlo). Con la línea completa, un dedo y la rueda hacia abajo sin Ctrl desplazan la página; de cerca mueven o alejan el mapa. En celular el panel mide como máximo el 70 % del alto, para que siempre quede página que tocar.
 
 ## Risks / Trade-offs
 

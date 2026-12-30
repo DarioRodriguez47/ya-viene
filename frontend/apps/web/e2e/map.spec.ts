@@ -62,23 +62,36 @@ async function middleOfMap(page: Page) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-test("a plain wheel scrolls the page, and Ctrl with the wheel zooms", async ({ page, isMobile }) => {
+test("the wheel zooms the map, and scrolls the page once the whole line is shown", async ({
+  page,
+  isMobile,
+}) => {
   test.skip(isMobile, "a phone has no wheel");
   await page.setViewportSize({ width: 800, height: 600 });
   const { x, y } = await middleOfMap(page);
+  // Room left below, so that the page has somewhere to go.
+  await page.evaluate(() => window.scrollBy(0, -100));
   const opened = await viewBox(page);
   const top = await scrolled(page);
-  await page.mouse.move(x, y);
+  await page.mouse.move(x, y + 100);
 
-  await page.mouse.wheel(0, -120);
-  await expect.poll(() => scrolled(page)).toBeLessThan(top);
+  await page.mouse.wheel(0, 120);
+  await expect.poll(() => scrolled(page)).toBeGreaterThan(top);
   expect(await viewBox(page)).toBe(opened);
 
-  await page.mouse.move(x, y + (top - (await scrolled(page))));
+  await panel(page).evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const centred = await scrolled(page);
+  const box = await boxOf(panel(page));
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -120);
+  await expect.poll(() => viewBox(page)).not.toBe(opened);
+  expect(await scrolled(page)).toBe(centred);
+
+  const near = await viewBox(page);
   await page.keyboard.down("Control");
   await page.mouse.wheel(0, -120);
   await page.keyboard.up("Control");
-  await expect.poll(() => viewBox(page)).not.toBe(opened);
+  await expect.poll(() => viewBox(page)).not.toBe(near);
 });
 
 /** Real touches, as many as the points given, moved together from one place to another. */

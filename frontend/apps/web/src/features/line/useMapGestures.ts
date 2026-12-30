@@ -1,9 +1,9 @@
-/** Drag, pinch and Ctrl + wheel over the map. Whatever else the page keeps for scrolling. */
+/** Drag, pinch and wheel over the map. What the map cannot use is left for scrolling the page. */
 import { useEffect, useRef, type RefObject } from "react";
 import type { Point } from "./projection";
 
 interface Gestures {
-  /** With the whole line on screen, one finger belongs to the page. */
+  /** With the whole line on screen, one finger and the wheel downwards belong to the page. */
   readonly whole: boolean;
   panBy(dx: number, dy: number): void;
   zoomBy(factor: number, at: Point): void;
@@ -33,8 +33,9 @@ export function useMapGestures(panel: RefObject<HTMLElement | null>, gestures: G
     };
 
     const wheel = (event: WheelEvent) => {
-      // A trackpad pinch arrives as Ctrl + wheel too. A plain wheel scrolls the page.
-      if (!event.ctrlKey && !event.metaKey) return;
+      // A trackpad pinch arrives as Ctrl + wheel. With the whole line there is nothing left to
+      // zoom out to, so a plain wheel downwards scrolls the page and never gets trapped here.
+      if (latest.current.whole && event.deltaY > 0 && !event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       const delta = event.deltaY * (event.deltaMode === 1 ? LINE_PIXELS : 1);
       const step = Math.min(Math.max(delta, -WHEEL_STEP), WHEEL_STEP);
