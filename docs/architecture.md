@@ -1,11 +1,14 @@
 # Architecture
 
-Ya viene tells a passenger when the next bus reaches their stop, with a range instead of a false exact minute.
+Ya viene tells a passenger when the next bus reaches their stop, with a range instead of a false exact minute. Bus positions are simulated.
+
+Why it is built this way, with its costs and failure modes: [case study](case-study.md). Measured
+figures: [results](results.md). What production would need: [production](production.md).
 
 ```mermaid
 flowchart LR
-  SIM[simulator] -->|POST /v1/positions| EDGE[edge: Caddy]
-  EDGE --> ING[ingestion]
+  SIM[simulator] -->|POST /v1/positions| ING[ingestion]
+  EDGE[edge: Caddy] -->|positions from outside| ING
   ING -->|positions.reported| R[(Redis Streams, 8 partitions)]
   R --> TRK[tracking x2]
   TRK -->|vehicles.moved| R
@@ -15,7 +18,12 @@ flowchart LR
   NET[network] --> TRK & ARR & LIVE & SIM
   WEB[web] & MOB[mobile] --> EDGE
   EDGE --> LIVE & NET & ARR
+  TRK & ARR & NET --> DB[(PostgreSQL + PostGIS)]
 ```
+
+Compose runs the simulator next to `ingestion`, so it skips the proxy; a real device would go
+through it. The `observability` profile adds one container with the collector, Tempo, Prometheus and
+Grafana. Nothing depends on it.
 
 ## Services
 
@@ -25,10 +33,38 @@ flowchart LR
 | ingestion | nothing | Must stay up and fast even when processing is down |
 | tracking | last position per vehicle (schema `tracking`) | CPU per event; scales by partition |
 | arrivals | segment speeds, predictions, observed arrivals (schema `arrivals`) | The model changes at its own pace |
-| live | in-memory view, open sockets | Scales with viewers, not with buses |
+| live | in-memory view, open sockets | Holds the sockets; its load grows with viewers and with buses |
 | simulator | virtual fleet | Stands in for real GPS devices |
 
 A service never reads another service's schema. Each has its own database role.
+
+## How an event travels
+
+- **Order.** The vehicle decides the partition, 8 per channel. Each `tracking` worker holds a 5 s
+  lease per partition, so one vehicle is handled by one worker at a time ([ADR 2](adr/0002-partition-leases.md)).
+- **No loss, but repeats.** Consumers publish, save and only then acknowledge
+  ([ADR 3](adr/0003-publish-before-persist.md)). Every consumer ignores what is not newer.
+- **Bad events.** One that breaks its contract goes to `<channel>.dead`; an operator lists and
+  replays it with `python -m yaviene_platform.dead_letters`. `live` only skips it. A valid event
+  that makes the code fail is retried and stops its partition.
+- **Too much input.** `ingestion` answers 503 with `Retry-After` when `tracking` has more than
+  10,000 positions waiting. It does not watch `arrivals`.
+- **Retention.** Streams keep about 20,000 entries per partition. A consumer further behind than
+  that loses the oldest without warning.
+- **Live view.** `live` keeps no database: on start it replays the last 90 s. It validates each event,
+  turns its data into JSON once and sends that same text to every client. A client that falls more than
+  100 messages behind is disconnected and gets a full snapshot when it returns.
+- **Trace.** The envelope carries `traceparent`, so one trace follows a position across services.
+
+## What limits each part
+
+| Part | Today | To grow |
+|---|---|---|
+| ingestion | One replica, no state | Add replicas |
+| tracking | Two replicas | Up to 8, one per partition |
+| arrivals | One instance ([ADR 5](adr/0005-single-arrivals-instance.md)) | Repartition `vehicles.moved` by line |
+| live | One process reads every event | Replicas split the viewers, not the events; splitting those needs a division by line |
+| Redis, PostgreSQL, edge | One instance each | Accepted locally; see [production](production.md) |
 
 ## Layers inside a Python service
 
@@ -61,11 +97,13 @@ Dependencies point inwards. `import-linter` enforces it in CI.
 
 ```
 contracts/           event schemas, OpenAPI, AsyncAPI, WebSocket messages; the only thing both sides share
-backend/libs/platform/   event bus, partition leases, migrations, telemetry, HTTP errors, contract models
+backend/libs/platform/   event bus, partition leases, dead letters, migrations, telemetry, HTTP errors, contract models
 backend/services/    one folder per microservice
 frontend/packages/client/   TypeScript client shared by web and mobile
 frontend/apps/       web, mobile
 data/                network.json built from OpenStreetMap
-infra/  load/        Caddy, Postgres roles, Grafana; k6 scenarios
+infra/               Caddy, Postgres roles, Grafana dashboard
+load/                k6 load test and crash test
+scripts/             checks, contract compatibility, trace check
 openspec/            changes in progress and fulfilled specs
 ```
