@@ -61,3 +61,55 @@ describe("arrivals at a stop", () => {
     expect(screen.queryByText("Sin conexión.")).toBeNull();
   });
 });
+
+const label = () => document.querySelector("[data-label]")?.getAttribute("data-label");
+
+describe("the states of the arrivals block", () => {
+  it("asks for a stop", async () => {
+    await openStop("/linea/trole-c1");
+    expect(screen.getByText("Elige tu parada")).toBeTruthy();
+    expect(screen.queryByRole("list", { name: /Próximos buses/ })).toBeNull();
+  });
+
+  it("says it is searching until data arrives", async () => {
+    await openStop();
+    expect(screen.getByText("Buscando buses")).toBeTruthy();
+  });
+
+  it("presents the first bus as the next one, on a scale from 0", async () => {
+    const { socket } = await openStop();
+    socket.send(snapshot([[250, 350]]));
+    expect(label()).toBe("Próximo bus");
+    const ticks = [...document.querySelectorAll("[data-tick]")].map((tick) => tick.getAttribute("data-tick"));
+    expect(ticks).toEqual(["0", "10", "20", "30 min"]);
+  });
+
+  it("starts the bar at 0 when the bus is at the stop", async () => {
+    const { socket } = await openStop();
+    socket.send(snapshot([[-20, 40]]));
+    const item = within(screen.getByRole("list", { name: /Próximos buses/ })).getByRole("listitem");
+    expect(item.querySelector<HTMLElement>("[style]")?.style.left).toBe("0%");
+  });
+
+  it("titles the block when no bus is coming", async () => {
+    const { socket } = await openStop();
+    socket.send(snapshot([]));
+    expect(screen.getByText("Ningún bus en camino")).toBeTruthy();
+  });
+
+  it("marks the last range as old, with its time, when the connection drops", async () => {
+    const { socket } = await openStop();
+    socket.send(snapshot([[250, 350]]));
+    socket.drop();
+    expect(label()).toMatch(/^Dato de las \d\d:\d\d$/);
+    expect(document.querySelector("li[data-stale]")).toBeTruthy();
+    expect(ranges()).toEqual(["4 a 6 min"]);
+  });
+
+  it("says Sin conexión when it drops before any data", async () => {
+    const { socket } = await openStop();
+    socket.drop();
+    expect(screen.getByText("Sin conexión")).toBeTruthy();
+    expect(screen.queryByText("Buscando buses")).toBeNull();
+  });
+});
