@@ -11,7 +11,8 @@
 You need [uv](https://docs.astral.sh/uv/), Node 22, pnpm and Docker.
 
 ```sh
-cd backend && uv sync
+cd backend && uv sync && cd ..
+cd frontend && pnpm install --frozen-lockfile && cd ..
 ```
 
 ## Checks
