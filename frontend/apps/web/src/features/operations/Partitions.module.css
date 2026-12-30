@@ -1,6 +1,6 @@
 .list {
   margin-top: var(--space-2);
-  border-top: 3px solid var(--asfalto);
+  border-top: 3px solid var(--tinta);
 }
 
 .row {
@@ -12,12 +12,12 @@
   gap: var(--space-3);
   grid-template-columns: 2.5rem minmax(0, 1fr) auto;
   padding-inline: var(--space-4);
-  border-bottom: 1px solid var(--linea-gris);
-  background: var(--nube);
+  border-bottom: 1px solid var(--borde);
+  background: var(--blanco);
 }
 
 .number {
-  font-family: var(--font-letrero);
+  font-family: var(--font-title);
   font-size: var(--size-xl);
   font-weight: 800;
 }
@@ -43,7 +43,7 @@
 
 .row[data-orphan="true"] {
   background: var(--ecovia);
-  color: var(--nube);
+  color: var(--blanco);
 }
 
 @keyframes takeover {

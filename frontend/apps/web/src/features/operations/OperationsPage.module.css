@@ -2,10 +2,17 @@
   display: grid;
   align-content: start;
   gap: var(--space-5);
+  padding: var(--space-4) var(--space-6);
+}
+
+@media (max-width: 60rem) {
+  .page {
+    padding: var(--space-3);
+  }
 }
 
 .title {
-  font-family: var(--font-letrero);
+  font-family: var(--font-title);
   font-size: var(--size-2xl);
   font-weight: 800;
   line-height: 1;
@@ -14,7 +21,7 @@
 .down {
   padding: var(--space-3) var(--space-4);
   border-left: 6px solid var(--ecovia);
-  background: var(--nube);
+  background: var(--blanco);
 }
 
 .columns {
@@ -30,6 +37,6 @@
 
 /* Old data is marked with a dashed frame, not faded below AA contrast. */
 .live[data-old="true"] {
-  outline: 3px dashed var(--asfalto-suave);
+  outline: 3px dashed var(--tinta-suave);
   outline-offset: var(--space-1);
 }

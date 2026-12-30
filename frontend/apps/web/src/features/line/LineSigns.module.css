@@ -12,28 +12,23 @@
 }
 
 .sign {
-  --color: var(--trole);
   display: flex;
   min-height: 3.5rem;
   align-items: baseline;
   gap: var(--space-3);
   padding: var(--space-1) var(--space-4) var(--space-2);
-  border: 3px solid var(--color);
-  background: var(--nube);
-  color: var(--color);
-  font-family: var(--font-letrero);
+  border: 3px solid var(--system);
+  background: var(--blanco);
+  color: var(--system);
+  font-family: var(--font-title);
   font-weight: 800;
   line-height: 1;
   text-decoration: none;
 }
 
-.sign[data-system="ecovia"] {
-  --color: var(--ecovia);
-}
-
 .sign[aria-current="page"] {
-  background: var(--color);
-  color: var(--nube);
+  background: var(--system);
+  color: var(--blanco);
 }
 
 .code {

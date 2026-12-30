@@ -24,8 +24,8 @@
   display: block;
   min-width: 4.5rem;
   padding: var(--space-2) var(--space-4);
-  border: 2px solid var(--asfalto);
-  background: var(--nube);
+  border: 2px solid var(--tinta);
+  background: var(--blanco);
   font-weight: 600;
   text-align: center;
 }
@@ -35,8 +35,8 @@
 }
 
 .radio:checked + .word {
-  background: var(--asfalto);
-  color: var(--nube);
+  background: var(--tinta);
+  color: var(--blanco);
 }
 
 .radio:focus-visible + .word {

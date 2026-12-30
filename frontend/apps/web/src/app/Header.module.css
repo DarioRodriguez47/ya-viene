@@ -1,41 +1,53 @@
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-5);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-thin) solid var(--borde);
+  background: var(--blanco);
 }
 
 .brand {
-  font-family: var(--font-letrero);
-  font-size: var(--size-2xl);
-  font-weight: 800;
-  line-height: 1;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--tinta);
+  color: var(--blanco);
+  font-family: var(--font-title);
+  font-size: var(--size-l);
+  font-weight: 700;
   text-decoration: none;
 }
 
 .disclaimer {
   flex: 1;
-  color: var(--asfalto-suave);
-  font-size: var(--size-s);
+  color: var(--tinta-suave);
+  font-size: var(--size-xs);
+  text-align: center;
 }
 
+/* On a wide screen the statement sits between the brand and the link. */
 .nav {
-  font-weight: 600;
+  order: 1;
 }
 
-.nav[aria-current="page"] {
-  text-decoration-thickness: 3px;
+.link {
+  font-weight: 700;
   text-underline-offset: 0.3em;
 }
 
-/* On a phone the statement gets its own row instead of a narrow column. */
-@media (max-width: 60rem) {
+@media (max-width: 43.75rem) {
   .header {
-    justify-content: space-between;
+    padding: var(--space-3) var(--space-4) var(--space-2);
   }
 
   .disclaimer {
     flex-basis: 100%;
-    order: 1;
+    text-align: left;
+  }
+
+  .nav {
+    order: 0;
   }
 }

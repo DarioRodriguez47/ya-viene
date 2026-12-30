@@ -1,12 +1,7 @@
 .panel {
-  --color: var(--trole);
   display: grid;
   align-content: start;
   gap: var(--space-3);
-}
-
-.panel[data-system="ecovia"] {
-  --color: var(--ecovia);
 }
 
 .picker {
@@ -19,10 +14,10 @@
   width: 100%;
   min-height: 3.5rem;
   padding: var(--space-1) var(--space-3);
-  border: 3px solid var(--asfalto);
+  border: 3px solid var(--tinta);
   border-radius: 0;
-  background: var(--nube);
-  font-family: var(--font-letrero);
+  background: var(--blanco);
+  font-family: var(--font-title);
   font-size: var(--size-xl);
   font-weight: 800;
   text-overflow: ellipsis;
