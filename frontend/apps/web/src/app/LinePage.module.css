@@ -39,8 +39,9 @@
   border-top: var(--border-strong) solid var(--tinta);
 }
 
+/* On a phone there is always some page left around the map to scroll with. */
 .map {
-  height: 32rem;
+  height: min(32rem, 70svh);
 }
 
 @media (min-width: 43.75rem) {

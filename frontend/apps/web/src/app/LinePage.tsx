@@ -19,9 +19,9 @@ import { readSelection, twinStop, writeSelection, type Selection } from "./selec
 
 export function LinePage() {
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <LineContent />
-    </div>
+    </main>
   );
 }
 
@@ -144,7 +144,7 @@ function LiveLine({ line, selection, onSelectStop, onSwitchDirection }: LiveLine
   const stop = route.stops.find((candidate) => candidate.id === selection.stopId);
 
   return (
-    <main className={styles.board}>
+    <div className={styles.board}>
       <div className={styles.arrivals}>
         <ArrivalsPanel
           system={line.system}
@@ -179,6 +179,6 @@ function LiveLine({ line, selection, onSelectStop, onSwitchDirection }: LiveLine
       <div className={styles.map}>
         <RouteMap line={line} route={route} vehicles={live.data.vehicles} selectedId={stop?.id ?? null} />
       </div>
-    </main>
+    </div>
   );
 }

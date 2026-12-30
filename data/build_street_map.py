@@ -27,7 +27,9 @@ SOURCE_FILE = bn.DATA_DIR / "source" / "osm-quito-streets.json"
 OUTPUT_DIR = bn.DATA_DIR.parent / "frontend" / "apps" / "web" / "public" / "map"
 MAIN_NAME = "streets.svg"
 DETAIL_NAME = "streets-detail.svg"
-BOUNDS_NAME = "streets.json"
+BOUNDS_NAME = "streetBounds.json"
+# Beside the code that imports it, so the bounds are part of the build instead of one more request.
+BOUNDS_DIR = bn.DATA_DIR.parent / "frontend" / "apps" / "web" / "src" / "features" / "line"
 
 
 class Area(NamedTuple):
@@ -347,10 +349,14 @@ def renew(saved: Path | None) -> None:
     SOURCE_FILE.write_text(render_extract(date, layers), encoding="utf-8", newline="\n")
 
 
+def output_file(name: str) -> Path:
+    return (BOUNDS_DIR if name == BOUNDS_NAME else OUTPUT_DIR) / name
+
+
 def build() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for name, content in render(SOURCE_FILE, load_routes()).items():
-        (OUTPUT_DIR / name).write_text(content, encoding="utf-8", newline="\n")
+        output_file(name).write_text(content, encoding="utf-8", newline="\n")
 
 
 def main() -> None:

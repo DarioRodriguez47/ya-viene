@@ -10,12 +10,7 @@ export async function expectAccessible(page: Page, level: "grave" | "any" = "gra
   const { violations } = await new AxeBuilder({ page }).analyze();
   const grave = violations
     .filter(({ impact }) => level === "any" || impact === "serious" || impact === "critical")
-    .map(({ id, nodes }) => ({
-      id,
-      // The hidden heading of the line page stands outside its landmarks: it belongs to LinePage.
-      targets: nodes.map((node) => node.target.join(" ")).filter((to) => id !== "region" || to !== "h1"),
-    }))
-    .filter(({ targets }) => targets.length > 0);
+    .map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target.join(" ")) }));
   expect(grave).toEqual([]);
 }
 
