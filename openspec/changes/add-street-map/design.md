@@ -15,7 +15,7 @@
 ### Datos
 
 - **SVG propio en vez de Google Maps o MapLibre.** Google pide clave y facturación, y ambos cargarían datos de otro origen, que `web-design` prohíbe.
-- **Zona:** longitud -78,63 a -78,41; latitud -0,37 a -0,12. El generador escribe estos límites en un JSON junto al SVG y la web los lee de ahí.
+- **Zona:** longitud -78,63 a -78,41; latitud -0,37 a -0,12. El generador escribe estos límites en `src/features/line/streetBounds.json` y la web los lee de ahí.
 - **Contenido:** vías de `motorway` a `tertiary`, parques con nombre y agua en toda la zona; calles menores solo a 1 km de las rutas. En la muestra pesaron 73 KB y 58 KB comprimidos.
 - **Dos archivos:** el fondo general se pide siempre; el de calles menores, al acercarse por primera vez.
 - **Extracto:** en `data/source/`, reducido a las etiquetas y la geometría que se usan, con fecha y licencia ODbL. La consulta de Overpass queda escrita en el generador; las pruebas no usan red.
@@ -23,7 +23,7 @@
 
 ### Vista
 
-- El zoom cambia el `viewBox`; el fondo es un elemento `image`, primera capa del SVG. Buses, paradas, textos y grosor de la ruta conservan su tamaño en pantalla.
+- El zoom cambia el `viewBox`; el fondo es otro SVG, debajo. Mientras la vista se mueve, el fondo ya pintado se desplaza y escala como una sola imagen, y se vuelve a pintar al detenerse: repintar las calles en cada cuadro era demasiado lento. Buses, paradas, textos y grosor de la ruta conservan su tamaño en pantalla.
 - La vista (centro y zoom) es una función pura aparte, con límites: de la línea completa a unos 600 m de ancho, siempre dentro de la zona.
 - Al abrir la página se ve la línea completa, aunque la dirección ya traiga una parada.
 - Elegir una parada muestra alrededor de 1,5 km de ancho. Si la persona mueve el mapa, no se vuelve a centrar hasta que elija otra parada.
