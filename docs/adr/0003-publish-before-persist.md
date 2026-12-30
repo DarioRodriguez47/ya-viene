@@ -1,7 +1,7 @@
-# 3. Publish, then persist, then acknowledge
+# 3. Publicar, después guardar, después confirmar
 
-**Decision.** Handlers publish the resulting event, save state, and acknowledge last. Event ids are deterministic.
+**Decisión.** Los manejadores publican el evento resultante, guardan el estado y confirman al final. Los identificadores de evento son deterministas.
 
-**Why.** If state were saved first, a crash before publishing would make the retry look like a duplicate and the event would be lost. An outbox also solves it, but adds a table, a relay and delay to positions that go stale in seconds.
+**Por qué.** Si el estado se guardara primero, una caída antes de publicar haría que el reintento pareciera un duplicado y el evento se perdería. Un outbox también lo resuelve, pero añade una tabla, un relé y retraso a posiciones que caducan en segundos.
 
-**Cost.** Consumers can see the same event twice, so all of them must be idempotent.
+**Costo.** Los consumidores pueden ver el mismo evento dos veces, así que todos deben ser idempotentes.

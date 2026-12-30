@@ -1,7 +1,7 @@
-# 4. Predict a range, and measure it
+# 4. Predecir un rango, y medirlo
 
-**Decision.** Every arrival has an earliest, expected and latest time, aiming to contain 80 % of real arrivals. The service stores predictions, compares them with observed arrivals and publishes error, baseline error and coverage.
+**Decisión.** Cada llegada tiene una hora más temprana, una esperada y una más tardía, con el objetivo de contener el 80 % de las llegadas reales. El servicio guarda las predicciones, las compara con las llegadas observadas y publica el error, el error de la línea base y la cobertura.
 
-**Why.** A wrong exact minute destroys trust. A simple statistical model with a measured error beats an unmeasured complex one.
+**Por qué.** Un minuto exacto y equivocado destruye la confianza. Un modelo estadístico simple con un error medido es mejor que uno complejo sin medir.
 
-**Cost.** The fleet is simulated, so the published accuracy describes the simulation, not Quito traffic. The interface says so.
+**Costo.** La flota es simulada, así que la precisión publicada describe la simulación, no el tráfico de Quito. La interfaz lo dice.

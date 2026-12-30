@@ -66,3 +66,36 @@ export function stopsWithBus(buses: readonly PlacedBus[], stops: readonly Stop[]
   const names = buses.map((bus) => stops[Math.round(bus.row)]?.name);
   return [...new Set(names.filter((name) => name !== undefined))];
 }
+
+/** Closer to a stop than this share of a stretch counts as being at it. */
+const AT_STOP_ROWS = 0.1;
+
+export interface LocatedBus {
+  readonly vehicleId: string;
+  readonly place: string;
+}
+
+/** Where each bus of this direction is, in words, north to south. */
+export function locateBuses(
+  vehicles: readonly Vehicle[],
+  direction: Direction,
+  stops: readonly Stop[],
+): LocatedBus[] {
+  const names = stops.map((stop) => stop.name);
+  return placeBuses(vehicles, direction, stops).map(({ vehicleId, row }) => {
+    // Back from rows on screen to the order the bus travels in.
+    const travelled = direction === "northbound" ? stops.length - 1 - row : row;
+    const nearest = Math.round(travelled);
+    const place =
+      Math.abs(travelled - nearest) < AT_STOP_ROWS
+        ? `En ${names[nearest]}`
+        : `Entre ${names[Math.floor(travelled)]} y ${names[Math.ceil(travelled)]}`;
+    return { vehicleId, place };
+  });
+}
+
+/** Whether any bus of this direction has yet to pass the stop. */
+export const hasBusBefore = (vehicles: readonly Vehicle[], direction: Direction, stop: Stop): boolean =>
+  vehicles.some(
+    (vehicle) => vehicle.direction === direction && vehicle.progressMeters < stop.progressMeters,
+  );

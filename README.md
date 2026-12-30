@@ -1,13 +1,5 @@
 # Ya viene
 
-> **In short:** live arrival ranges for Quito trunk bus lines, built as event-driven Python services
-> over Redis Streams, with a React web app and an Expo mobile app. **All bus positions are
-> simulated**; only the route geometry is real (OpenStreetMap). Run
-> `docker compose up --build --wait` and open <http://localhost:8080>. The rest of this file is in
-> Spanish; [docs/architecture.md](docs/architecture.md), the [ADRs](docs/adr), the
-> [measured results](docs/results.md) and [what would change in production](docs/production.md)
-> are in English.
-
 Ya viene le dice a un pasajero cuándo llega el próximo bus a su parada, con un rango («entre tanto y
 tanto») en lugar de un minuto falsamente exacto.
 
@@ -57,8 +49,8 @@ docker compose down -v    # detiene y borra las colas y la base de datos
 - **[Operación](http://localhost:8080/operacion):** estado del flujo, cola de cada consumidor y
   dueño de cada partición.
 - **«Tumbar un worker»**, en esa pantalla: mata uno de los dos procesos de seguimiento. Sus
-  particiones quedan sin dueño hasta que vence el permiso (hasta 5 s), otro las toma y sigue desde
-  lo que quedó sin confirmar. Admite un fallo cada 30 s.
+  particiones quedan sin dueño hasta que vence su permiso (lease), como mucho 5 s. Entonces otro las
+  toma y sigue desde lo que quedó sin confirmar. Admite un fallo cada 30 s.
 - **Precisión medida:** en la misma pantalla, después de unos minutos. Compara lo que se predijo
   con las llegadas observadas en la simulación.
 

@@ -3,15 +3,17 @@ import type { Line, LineSummary } from "@yaviene/client";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrivalsPanel } from "../features/arrivals/ArrivalsPanel";
 import { DirectionSwitch } from "../features/line/DirectionSwitch";
+import { LineOverview } from "../features/line/LineOverview";
 import { LineSigns } from "../features/line/LineSigns";
 import { RouteMap } from "../features/line/RouteMap";
 import { Thread } from "../features/line/Thread";
-import { northFirst } from "../features/line/threadLayout";
+import { hasBusBefore, locateBuses, northFirst } from "../features/line/threadLayout";
 import { DIRECTION_WORD } from "../shared/labels";
 import { Notice } from "../shared/Notice";
 import { useServices } from "../shared/services";
 import { useLineStream } from "../shared/useLineStream";
 import { useNow } from "../shared/useNow";
+import { useTitle } from "../shared/useTitle";
 import styles from "./LinePage.module.css";
 import { readSelection, twinStop, writeSelection, type Selection } from "./selection";
 
@@ -87,6 +89,9 @@ function LineView({ lines, summary, selection }: LineViewProps) {
   const changeDirection = (next: Selection["direction"]) =>
     select({ direction: next, stopId: detail.data ? twinOf(detail.data, selection, next) : null });
   const hrefOf = (lineId: string) => `/linea/${lineId}?${writeSelection({ direction, stopId: null })}`;
+  const stop =
+    detail.data && routeOf(detail.data, direction)?.stops.find(({ id }) => id === selection.stopId);
+  useTitle(stop ? `${summary.code} · ${stop.name}` : `${summary.code} hacia el ${DIRECTION_WORD[direction]}`);
 
   return (
     <>
@@ -143,6 +148,15 @@ function LiveLine({ line, selection, onSelectStop, onSwitchDirection }: LiveLine
       <div className={styles.arrivals}>
         <ArrivalsPanel
           system={line.system}
+          overview={(staleSince) => (
+            <LineOverview
+              code={line.code}
+              direction={route.direction}
+              buses={locateBuses(live.data.vehicles, route.direction, route.stops)}
+              staleSince={staleSince}
+            />
+          )}
+          busBeforeStop={stop !== undefined && hasBusBefore(live.data.vehicles, route.direction, stop)}
           direction={route.direction}
           stops={northFirst(route.direction, route.stops)}
           selectedId={stop?.id ?? null}

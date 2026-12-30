@@ -19,6 +19,10 @@ const SHOWN = 3;
 
 interface ArrivalsPanelProps {
   readonly system: "trolebus" | "ecovia";
+  /** The whole line, shown while no stop is chosen. */
+  overview(staleSince: string | null): ReactNode;
+  /** A bus has yet to pass the chosen stop. */
+  readonly busBeforeStop: boolean;
   readonly direction: Direction;
   /** North first, as in the thread. */
   readonly stops: readonly Stop[];
@@ -31,7 +35,8 @@ interface ArrivalsPanelProps {
 }
 
 export function ArrivalsPanel(props: ArrivalsPanelProps) {
-  const { system, direction, stops, selectedId, live, now, onSelect, onSwitchDirection } = props;
+  const { system, overview, busBeforeStop, direction, stops, selectedId } = props;
+  const { live, now, onSelect, onSwitchDirection } = props;
   const serverNow = now + live.clockOffsetMs;
   const stop = stops.find((candidate) => candidate.id === selectedId);
   const loaded = live.updatedAt !== null;
@@ -62,18 +67,23 @@ export function ArrivalsPanel(props: ArrivalsPanelProps) {
         offline={offline}
         staleSince={staleSince}
         arrivals={arrivals}
+        busBeforeStop={busBeforeStop}
         now={serverNow}
         otherWay={{
           label: `Ver hacia el ${DIRECTION_WORD[OPPOSITE[direction]]}`,
           onClick: () => onSwitchDirection(OPPOSITE[direction]),
         }}
       />
-      <Announcer candidate={stop && loaded ? announce(stop, arrivals) : null} now={now} />
+      {!stop && loaded && overview(staleSince)}
+      <Announcer candidate={stop && loaded ? announce(stop, arrivals, busBeforeStop) : null} now={now} />
     </section>
   );
 }
 
-function announce(stop: Stop, [next]: readonly StopArrival[]): Candidate {
+function announce(stop: Stop, [next]: readonly StopArrival[], busBeforeStop: boolean): Candidate {
+  if (!next && busBeforeStop) {
+    return { key: `${stop.id}|calculating`, text: `${stop.name}: calculando la llegada.` };
+  }
   if (!next) return { key: `${stop.id}|none`, text: `${stop.name}: ningún bus en camino.` };
   return {
     key: `${stop.id}|${next.arriving ? "arriving" : "coming"}`,
@@ -87,11 +97,13 @@ interface BodyProps {
   readonly offline: boolean;
   readonly staleSince: string | null;
   readonly arrivals: readonly StopArrival[];
+  readonly busBeforeStop: boolean;
   readonly now: number;
   readonly otherWay: { readonly label: string; onClick(): void };
 }
 
-function Body({ stop, loaded, offline, staleSince, arrivals, now, otherWay }: BodyProps) {
+function Body(props: BodyProps) {
+  const { stop, loaded, offline, staleSince, arrivals, busBeforeStop, now, otherWay } = props;
   if (!stop) {
     return (
       <Block title="Elige tu parada">
@@ -100,6 +112,13 @@ function Body({ stop, loaded, offline, staleSince, arrivals, now, otherWay }: Bo
     );
   }
   if (!loaded) return <Block title={offline ? "Sin conexión" : "Buscando buses"} />;
+  if (!arrivals.length && busBeforeStop) {
+    return (
+      <Block title="Calculando la llegada">
+        <p>Un bus viene hacia esta parada. Todavía no sabemos cuándo llega.</p>
+      </Block>
+    );
+  }
   if (!arrivals.length) {
     return (
       <Block title="Ningún bus en camino" role="status">

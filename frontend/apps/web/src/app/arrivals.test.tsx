@@ -1,6 +1,6 @@
 import { act, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { snapshot, VILLAFLORA } from "../testing/fixtures";
+import { bus, snapshot, VILLAFLORA } from "../testing/fixtures";
 import { renderApp } from "../testing/renderApp";
 
 const URL = `/linea/trole-c1?parada=${VILLAFLORA}`;
@@ -111,5 +111,87 @@ describe("the states of the arrivals block", () => {
     socket.drop();
     expect(screen.getByText("Sin conexión")).toBeTruthy();
     expect(screen.queryByText("Buscando buses")).toBeNull();
+  });
+});
+
+const overview = () => screen.getByRole("list", { name: "Dónde está cada bus" });
+const places = () => within(overview()).getAllByRole("listitem").map((item) => item.lastChild?.textContent);
+const withBuses = (...meters: number[]) => ({
+  ...snapshot(),
+  vehicles: meters.map((at, index) => bus(`C1-${index + 1}`, at)),
+});
+
+describe("the overview when no stop is chosen", () => {
+  it("lists the buses of the direction, north to south, between which stops each one is", async () => {
+    const { socket } = await openStop("/linea/trole-c1");
+    const southbound = { ...bus("C1-9", 500), direction: "southbound" } as const;
+    const message = withBuses(400, 1500, 1000);
+    socket.send({ ...message, vehicles: [...message.vehicles, southbound] });
+    expect(screen.getByRole("heading", { name: "3 buses hacia el norte" })).toBeTruthy();
+    expect(places()).toEqual([
+      "Entre Villaflora y El Labrador",
+      "En Villaflora",
+      "Entre El Recreo y Villaflora",
+    ]);
+    expect(within(overview()).queryByRole("button")).toBeNull();
+    expect(overview().closest("[aria-live], [role=status]")).toBeNull();
+  });
+
+  it("names the stretch in the order a southbound bus travels it", async () => {
+    const { socket } = await openStop("/linea/trole-c1?sentido=sur");
+    socket.send({ ...snapshot(), vehicles: [{ ...bus("C1-9", 500), direction: "southbound" }] });
+    expect(screen.getByRole("heading", { name: "1 bus hacia el sur" })).toBeTruthy();
+    expect(places()).toEqual(["Entre El Labrador y Villaflora"]);
+  });
+
+  it("says when there is no bus in this direction", async () => {
+    const { socket } = await openStop("/linea/trole-c1");
+    socket.send(snapshot([]));
+    expect(screen.getByText("Ningún bus en este sentido")).toBeTruthy();
+  });
+
+  it("claims nothing before data arrives", async () => {
+    await openStop("/linea/trole-c1");
+    expect(screen.queryByText("Ningún bus en este sentido")).toBeNull();
+    expect(screen.queryByRole("list", { name: "Dónde está cada bus" })).toBeNull();
+  });
+
+  it("says how old the positions are when the connection drops", async () => {
+    const { socket } = await openStop("/linea/trole-c1");
+    socket.send(withBuses(400));
+    socket.drop();
+    expect(screen.getByText(/^Posiciones de las \d\d:\d\d$/)).toBeTruthy();
+    expect(places()).toHaveLength(1);
+  });
+});
+
+describe("a stop without a prediction", () => {
+  it("says it is calculating while a bus has not passed the stop", async () => {
+    const { socket } = await openStop();
+    socket.send(withBuses(400));
+    expect(screen.getByText("Calculando la llegada")).toBeTruthy();
+    expect(screen.queryByText("Ningún bus en camino")).toBeNull();
+    expect(screen.getByTestId("announcement").textContent).toBe("Villaflora: calculando la llegada.");
+  });
+
+  it("says no bus is coming once they have all passed it", async () => {
+    const { socket } = await openStop();
+    socket.send(withBuses(1500));
+    expect(screen.getByText("Ningún bus en camino")).toBeTruthy();
+    expect(screen.getByTestId("announcement").textContent).toBe("Villaflora: ningún bus en camino.");
+  });
+});
+
+describe("the tab title", () => {
+  it("says the line and the chosen stop", async () => {
+    await openStop();
+    expect(document.title).toBe("C1 · Villaflora | Ya viene");
+  });
+
+  it("says the line and direction with no stop, and the operations page", async () => {
+    const { user } = await openStop("/linea/trole-c1");
+    expect(document.title).toBe("C1 hacia el norte | Ya viene");
+    await user.click(screen.getByRole("link", { name: "Operación" }));
+    expect(document.title).toBe("Operación | Ya viene");
   });
 });
