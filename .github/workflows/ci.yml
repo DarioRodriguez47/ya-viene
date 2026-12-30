@@ -25,6 +25,7 @@ jobs:
       - run: uv run lint-imports
       - run: uv run mypy
       - run: uv run pytest -q -m "not integration"
+      - run: uv run pytest -q ../data/tests
 
   integration:
     runs-on: ubuntu-latest
