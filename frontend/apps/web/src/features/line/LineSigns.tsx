@@ -3,6 +3,11 @@ import { Link } from "react-router";
 import { destinationOf } from "../../shared/labels";
 import styles from "./LineSigns.module.css";
 
+const SYSTEM_NAME: Record<LineSummary["system"], string> = {
+  trolebus: "Trolebús",
+  ecovia: "Ecovía",
+};
+
 interface LineSignsProps {
   readonly lines: readonly LineSummary[];
   readonly selectedId: string;
@@ -10,7 +15,7 @@ interface LineSignsProps {
   hrefOf(lineId: string): string;
 }
 
-/** Windshield signs: big condensed letters on one flat colour, showing where the bus is going. */
+/** One sign per line: its code, its system and where its buses are going. */
 export function LineSigns({ lines, selectedId, direction, hrefOf }: LineSignsProps) {
   return (
     <nav aria-label="Líneas">
@@ -23,8 +28,11 @@ export function LineSigns({ lines, selectedId, direction, hrefOf }: LineSignsPro
               data-system={line.system}
               aria-current={line.id === selectedId ? "page" : undefined}
             >
-              <span className={styles.code}>{line.code}</span>
-              <span className={styles.destination}>{destinationOf(line, direction)}</span>
+              <span className={styles.code}>{line.code}</span>{" "}
+              <span className={styles.text}>
+                <span className={styles.system}>{SYSTEM_NAME[line.system]}</span>{" "}
+                <span>Hacia {destinationOf(line, direction)}</span>
+              </span>
             </Link>
           </li>
         ))}

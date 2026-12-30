@@ -2,65 +2,97 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-6);
+}
+
+.message {
+  padding: var(--space-4);
 }
 
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
   gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-strong) solid var(--tinta);
 }
 
 .toolbar > nav {
   min-width: 0;
 }
 
+/* Phone: one column, in the order of the DOM. */
 .board {
-  display: grid;
-  min-height: 0;
-  flex: 1;
-  gap: var(--space-5);
-  grid-template-areas: "thread map arrivals";
-  grid-template-columns: minmax(18rem, 23rem) minmax(12rem, 1fr) minmax(20rem, 27rem);
-  grid-template-rows: minmax(38rem, calc(100dvh - 13rem));
+  display: flex;
+  flex-direction: column;
+}
+
+/* No box of its own, so what sticks inside can stay for the whole scroll. */
+.arrivals {
+  display: contents;
 }
 
 .thread,
-.map,
-.arrivals {
+.map {
   display: grid;
   min-width: 0;
   min-height: 0;
-}
-
-.thread {
-  grid-area: thread;
   grid-template-rows: minmax(0, 1fr);
+  border-top: var(--border-strong) solid var(--tinta);
 }
 
 .map {
-  grid-area: map;
-  grid-template-rows: minmax(0, 1fr);
+  height: 32rem;
 }
 
-.arrivals {
-  align-content: start;
-  grid-area: arrivals;
+@media (max-width: 43.74rem) and (min-height: 37.5rem) {
+  :global(html):has(.board) {
+    scroll-padding-top: 10rem;
+  }
 }
 
-@media (max-width: 60rem) {
-  .page {
-    gap: var(--space-3);
-    padding: var(--space-3);
+@media (min-width: 43.75rem) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-inline: var(--space-5);
   }
 
   .board {
-    gap: var(--space-4);
-    grid-template-areas: "arrivals" "thread" "map";
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 32rem 30rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 40rem;
+  }
+
+  .arrivals {
+    display: block;
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
+
+  .thread {
+    border-right: var(--border-strong) solid var(--tinta);
+  }
+
+  .map {
+    height: auto;
+  }
+}
+
+/* Three columns as tall as the window; the stops scroll inside theirs. */
+@media (min-width: 68.75rem) {
+  .board {
+    flex: 1;
+    grid-template-columns: minmax(0, 15fr) minmax(0, 11fr) minmax(0, 10fr);
+    grid-template-rows: minmax(34rem, 1fr);
+  }
+
+  .arrivals {
+    grid-column: auto;
+    border-right: var(--border-strong) solid var(--tinta);
+  }
+
+  .thread,
+  .map {
+    contain: size;
+    border-top: 0;
   }
 }

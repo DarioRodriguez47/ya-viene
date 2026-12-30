@@ -30,25 +30,35 @@ function LineContent() {
   const [params] = useSearchParams();
   const lines = useQuery({ queryKey: ["lines"], queryFn: () => network.listLines() });
 
-  if (lines.isPending) return <p role="status">Cargando las líneas</p>;
+  if (lines.isPending) {
+    return (
+      <p className={styles.message} role="status">
+        Cargando las líneas
+      </p>
+    );
+  }
   if (lines.isError) {
     return (
-      <Notice
-        title="No pudimos cargar las líneas."
-        action={{ label: "Reintentar", onClick: () => void lines.refetch() }}
-      >
-        El servidor no responde. Seguimos intentando cada pocos segundos.
-      </Notice>
+      <div className={styles.message}>
+        <Notice
+          title="No pudimos cargar las líneas."
+          action={{ label: "Reintentar", onClick: () => void lines.refetch() }}
+        >
+          El servidor no responde. Seguimos intentando cada pocos segundos.
+        </Notice>
+      </div>
     );
   }
 
   const selected = lines.data.find((line) => line.id === (lineId ?? lines.data[0]?.id));
   if (!selected) {
     return (
-      <Notice
-        title="No encontramos esa línea."
-        action={{ label: "Ver las líneas disponibles", onClick: () => void navigate("/") }}
-      />
+      <div className={styles.message}>
+        <Notice
+          title="No encontramos esa línea."
+          action={{ label: "Ver las líneas disponibles", onClick: () => void navigate("/") }}
+        />
+      </div>
     );
   }
 
@@ -88,10 +98,12 @@ function LineView({ lines, summary, selection }: LineViewProps) {
         <DirectionSwitch value={direction} onChange={changeDirection} />
       </div>
       {detail.isError && (
-        <Notice
-          title="No pudimos cargar el recorrido."
-          action={{ label: "Reintentar", onClick: () => void detail.refetch() }}
-        />
+        <div className={styles.message}>
+          <Notice
+            title="No pudimos cargar el recorrido."
+            action={{ label: "Reintentar", onClick: () => void detail.refetch() }}
+          />
+        </div>
       )}
       {detail.data && (
         <LiveLine
