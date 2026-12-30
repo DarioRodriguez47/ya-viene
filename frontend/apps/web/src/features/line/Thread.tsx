@@ -1,5 +1,6 @@
 import type { Direction, LineSummary, Stop, Vehicle } from "@yaviene/client";
 import { useRef, type CSSProperties } from "react";
+import { BusShape } from "./BusShape";
 import styles from "./Thread.module.css";
 import { northFirst, placeBuses, stopsWithBus } from "./threadLayout";
 import { useKeepVisible } from "./useKeepVisible";
@@ -23,6 +24,7 @@ export function Thread({ line, direction, stops, vehicles, selectedId, onSelect 
   return (
     <fieldset className={styles.thread} data-system={line.system}>
       <legend className="sr-only">Paradas, de norte a sur</legend>
+      <h2 className={styles.title}>Recorrido</h2>
       <p className="sr-only">
         {near.length ? `Hay buses cerca de: ${near.join(", ")}.` : "No hay buses en este sentido."}
       </p>
@@ -42,6 +44,11 @@ export function Thread({ line, direction, stops, vehicles, selectedId, onSelect 
                   />
                   <span className={styles.dot} aria-hidden="true" />
                   <span className={styles.name}>{stop.name}</span>
+                  {stop.id === selectedId && (
+                    <span className={styles.tag} aria-hidden="true">
+                      Tu parada
+                    </span>
+                  )}
                 </label>
               </li>
             ))}
@@ -58,7 +65,9 @@ export function Thread({ line, direction, stops, vehicles, selectedId, onSelect 
                   data-testid="thread-bus"
                   style={{ "--lane": bus.lane } as CSSProperties}
                 >
-                  {line.code}
+                  <svg viewBox="-12 -13 24 26">
+                    <BusShape code={line.code} direction={direction} />
+                  </svg>
                 </span>
               </div>
             ))}

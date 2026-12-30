@@ -11,7 +11,7 @@ export interface Projection {
 
 const SIZE = 1000;
 /** Quito's lines are very narrow; a minimum width leaves room for the labels. */
-const MIN_ASPECT = 0.6;
+const MIN_ASPECT = 0.8;
 const MARGIN = 60;
 
 /** Flat projection, north up. Enough at the equator and across one city. */
