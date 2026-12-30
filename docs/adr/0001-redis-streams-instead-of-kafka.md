@@ -1,7 +1,7 @@
-# 1. Redis Streams instead of Kafka
+# 1. Redis Streams en lugar de Kafka
 
-**Decision.** Use Redis Streams with 8 explicit partitions per channel.
+**Decisión.** Usar Redis Streams con 8 particiones explícitas por canal.
 
-**Why.** We need order per vehicle, replay after a crash and consumer lag. Streams give all three, and the whole system must run on a laptop. RabbitMQ gives no simple ordered partitions; Kafka costs memory and operations this load does not justify.
+**Por qué.** Necesitamos orden por vehículo, reproducir eventos tras una caída y medir el atraso de los consumidores. Los streams dan las tres cosas, y todo el sistema debe correr en un portátil. RabbitMQ no ofrece particiones ordenadas simples; Kafka cuesta memoria y operación que esta carga no justifica.
 
-**Cost.** We own partition assignment (see ADR 2). Retention is limited by memory. Past roughly one Redis node of throughput, Kafka becomes the right choice; only `libs/platform` would change.
+**Costo.** La asignación de particiones es cosa nuestra (ver ADR 2). La retención está limitada por la memoria. Más allá de lo que rinde aproximadamente un nodo de Redis, Kafka pasa a ser la opción correcta; solo cambiaría `libs/platform`.

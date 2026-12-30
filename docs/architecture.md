@@ -1,100 +1,101 @@
-# Architecture
+# Arquitectura
 
-Ya viene tells a passenger when the next bus reaches their stop, with a range instead of a false exact minute. Bus positions are simulated.
+Ya viene le dice a un pasajero cuándo llega el próximo bus a su parada, con un rango en lugar de un minuto falsamente exacto. Las posiciones de los buses son simuladas.
 
-Why it is built this way, with its costs and failure modes: [case study](case-study.md). Measured
-figures: [results](results.md). What production would need: [production](production.md).
+Por qué está construido así, con sus costos y modos de fallo: [caso de estudio](case-study.md). Cifras
+medidas: [resultados](results.md). Qué haría falta en producción: [producción](production.md).
 
-![Services, event channels and database](diagrams/architecture.en.png)
+![Servicios, canales de eventos y base de datos](diagrams/architecture.es.png)
 
-Compose runs the simulator next to `ingestion`, so it skips the proxy; a real device would go
-through it. The `observability` profile adds one container with the collector, Tempo, Prometheus and
-Grafana. Nothing depends on it.
+Compose ejecuta el simulador junto a `ingestion`, así que se salta el proxy; un dispositivo real
+pasaría por él. El perfil `observability` añade un contenedor con el colector, Tempo, Prometheus y
+Grafana. Nada depende de él.
 
-## Services
+## Servicios
 
-| Service | Owns | Why it is separate |
+| Servicio | De qué es dueño | Por qué está separado |
 |---|---|---|
-| network | lines, paths, stops (PostGIS, schema `network`) | Changes rarely; everyone else reads it |
-| ingestion | nothing | Must stay up and fast even when processing is down |
-| tracking | last position per vehicle (schema `tracking`) | CPU per event; scales by partition |
-| arrivals | segment speeds, predictions, observed arrivals (schema `arrivals`) | The model changes at its own pace |
-| live | in-memory view, open sockets | Holds the sockets; its load grows with viewers and with buses |
-| simulator | virtual fleet | Stands in for real GPS devices |
+| network | líneas, recorridos, paradas (PostGIS, esquema `network`) | Cambia poco; todos los demás lo leen |
+| ingestion | nada | Debe seguir en pie y rápido aunque el procesamiento esté caído |
+| tracking | última posición de cada vehículo (esquema `tracking`) | CPU por evento; escala por partición |
+| arrivals | velocidades por tramo, predicciones, llegadas observadas (esquema `arrivals`) | El modelo cambia a su propio ritmo |
+| live | vista en memoria, sockets abiertos | Mantiene los sockets; su carga crece con los espectadores y con los buses |
+| simulator | flota virtual | Hace las veces de los dispositivos GPS reales |
 
-A service never reads another service's schema. Each has its own database role.
+Un servicio nunca lee el esquema de otro. Cada uno tiene su propio rol en la base de datos.
 
-## How an event travels
+## Cómo viaja un evento
 
-![BPMN process with one lane per participant](diagrams/process.en.png)
+![Proceso en notación BPMN, con un carril por participante](diagrams/process.es.png)
 
-Both diagrams are edited with [draw.io](https://app.diagrams.net): change the `.drawio` file in
-[diagrams](diagrams) and export it to the PNG of the same name at 150 %.
+Los dos diagramas se editan con [draw.io](https://app.diagrams.net): cambia el archivo `.drawio` en
+[diagrams](diagrams) y expórtalo al PNG del mismo nombre al 150 %.
 
-- **Order.** The vehicle decides the partition, 8 per channel. Each `tracking` worker holds a 5 s
-  lease per partition, so one vehicle is handled by one worker at a time ([ADR 2](adr/0002-partition-leases.md)).
-- **No loss, but repeats.** Consumers publish, save and only then acknowledge
-  ([ADR 3](adr/0003-publish-before-persist.md)). Every consumer ignores what is not newer.
-- **Bad events.** One that breaks its contract goes to `<channel>.dead`; an operator lists and
-  replays it with `python -m yaviene_platform.dead_letters`. `live` only skips it. A valid event
-  that makes the code fail is retried and stops its partition.
-- **Too much input.** `ingestion` answers 503 with `Retry-After` when `tracking` has more than
-  10,000 positions waiting. It does not watch `arrivals`.
-- **Retention.** Streams keep about 20,000 entries per partition. A consumer further behind than
-  that loses the oldest without warning.
-- **Live view.** `live` keeps no database: on start it replays the last 90 s. It validates each event,
-  turns its data into JSON once and sends that same text to every client. A client that falls more than
-  100 messages behind is disconnected and gets a full snapshot when it returns.
-- **Trace.** The envelope carries `traceparent`, so one trace follows a position across services.
+- **Orden.** El vehículo decide la partición, 8 por canal. Cada worker de `tracking` mantiene un
+  permiso (lease) de 5 s por partición, así que a un vehículo lo atiende un solo worker a la vez
+  ([ADR 2](adr/0002-partition-leases.md)).
+- **Sin pérdidas, pero con repetidos.** Los consumidores publican, guardan y solo entonces confirman
+  ([ADR 3](adr/0003-publish-before-persist.md)). Todo consumidor ignora lo que no es más nuevo.
+- **Eventos erróneos.** El que no cumple su contrato va a `<channel>.dead`; un operador lo lista y lo
+  reenvía con `python -m yaviene_platform.dead_letters`. `live` solo lo omite. Un evento válido que
+  hace fallar el código se reintenta y detiene su partición.
+- **Demasiada entrada.** `ingestion` responde 503 con `Retry-After` cuando `tracking` tiene más de
+  10 000 posiciones esperando. No vigila `arrivals`.
+- **Retención.** Los streams conservan unas 20 000 entradas por partición. Un consumidor más
+  atrasado que eso pierde las más viejas sin aviso.
+- **Vista en vivo.** `live` no tiene base de datos: al arrancar relee los últimos 90 s. Valida cada
+  evento, convierte sus datos a JSON una vez y envía ese mismo texto a todos los clientes. Un cliente
+  que se atrasa más de 100 mensajes se desconecta y recibe un estado completo al volver.
+- **Traza.** El sobre lleva `traceparent`, así que una sola traza sigue una posición entre servicios.
 
-## What limits each part
+## Qué limita cada parte
 
-| Part | Today | To grow |
+| Parte | Hoy | Para crecer |
 |---|---|---|
-| ingestion | One replica, no state | Add replicas |
-| tracking | Two replicas | Up to 8, one per partition |
-| arrivals | One instance ([ADR 5](adr/0005-single-arrivals-instance.md)) | Repartition `vehicles.moved` by line |
-| live | One process reads every event | Replicas split the viewers, not the events; splitting those needs a division by line |
-| Redis, PostgreSQL, edge | One instance each | Accepted locally; see [production](production.md) |
+| ingestion | Una réplica, sin estado | Añadir réplicas |
+| tracking | Dos réplicas | Hasta 8, una por partición |
+| arrivals | Una instancia ([ADR 5](adr/0005-single-arrivals-instance.md)) | Reparticionar `vehicles.moved` por línea |
+| live | Un proceso lee todos los eventos | Las réplicas se reparten los espectadores, no los eventos; repartir estos requiere dividir por línea |
+| Redis, PostgreSQL, edge | Una instancia de cada uno | Aceptado en local; ver [producción](production.md) |
 
-## Layers inside a Python service
+## Capas dentro de un servicio Python
 
 ```
 backend/services/<name>/src/<name>/
-  domain/          pure rules and value objects; no I/O, no framework imports
-  application/     one class per use case; depends on Protocol ports it declares in ports.py
-  infrastructure/  adapters: Redis, PostgreSQL, HTTP
-  entrypoints/     FastAPI routers or stream handlers; translate and delegate
+  domain/          reglas puras y objetos de valor; sin E/S ni imports del framework
+  application/     una clase por caso de uso; depende de puertos Protocol que declara en ports.py
+  infrastructure/  adaptadores: Redis, PostgreSQL, HTTP
+  entrypoints/     routers de FastAPI o manejadores de streams; traducen y delegan
   settings.py      pydantic-settings
-  main.py          composition root; the only place that builds adapters
+  main.py          raíz de composición; el único lugar que construye adaptadores
 ```
 
-Dependencies point inwards. `import-linter` enforces it in CI.
+Las dependencias apuntan hacia dentro. `import-linter` lo exige en CI.
 
-## Code rules
+## Reglas de código
 
-- Guard clauses and early returns. No nested conditionals. Variation goes in a mapping or a polymorphic object, not in an if/elif chain.
-- Frozen dataclasses for domain values; pydantic only at the edges.
-- Time comes from an injected `Clock`. Tests never sleep on wall time.
-- Errors are named exceptions, translated to problem+json in one place.
-- Functions do one thing. Comments explain why, never what.
-- No base class or option without a second real user.
+- Cláusulas de guarda y retornos tempranos. Sin condicionales anidados. La variación va en un mapa o en un objeto polimórfico, no en una cadena de if/elif.
+- Dataclasses congeladas para los valores del dominio; pydantic solo en los bordes.
+- La hora viene de un `Clock` inyectado. Las pruebas nunca esperan tiempo real.
+- Los errores son excepciones con nombre, traducidas a problem+json en un solo lugar.
+- Las funciones hacen una sola cosa. Los comentarios explican por qué, nunca qué.
+- Ninguna clase base ni opción sin un segundo usuario real.
 
 ## Front end
 
-`frontend/` talks to the back end only through `/contracts`: REST and WebSocket behind the edge proxy. It never sees Redis or PostgreSQL. Code is grouped by feature (`features/line`, `features/arrivals`, `features/operations`), because hexagonal layers would only add files there.
+`frontend/` habla con el back end solo a través de `/contracts`: REST y WebSocket detrás del proxy de entrada. Nunca ve Redis ni PostgreSQL. El código se agrupa por funcionalidad (`features/line`, `features/arrivals`, `features/operations`), porque las capas hexagonales ahí solo añadirían archivos.
 
-## Repository
+## Repositorio
 
 ```
-contracts/           event schemas, OpenAPI, AsyncAPI, WebSocket messages; the only thing both sides share
-backend/libs/platform/   event bus, partition leases, dead letters, migrations, telemetry, HTTP errors, contract models
-backend/services/    one folder per microservice
-frontend/packages/client/   TypeScript client shared by web and mobile
+contracts/           esquemas de eventos, OpenAPI, AsyncAPI, mensajes WebSocket; lo único que comparten ambos lados
+backend/libs/platform/   bus de eventos, permisos de partición, eventos apartados, migraciones, telemetría, errores HTTP, modelos de contrato
+backend/services/    una carpeta por microservicio
+frontend/packages/client/   cliente TypeScript compartido por web y móvil
 frontend/apps/       web, mobile
-data/                network.json built from OpenStreetMap
-infra/               Caddy, Postgres roles, Grafana dashboard
-load/                k6 load test and crash test
-scripts/             checks, contract compatibility, trace check
-openspec/            changes in progress and fulfilled specs
+data/                líneas y fondo del mapa, construidos a partir de OpenStreetMap
+infra/               Caddy, roles de Postgres, tablero de Grafana
+load/                prueba de carga k6 y prueba de caída
+scripts/             comprobaciones, compatibilidad de contratos, verificación de traza
+openspec/            cambios en curso y especificaciones cumplidas
 ```
