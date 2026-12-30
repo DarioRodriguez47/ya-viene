@@ -16,6 +16,7 @@ import styles from "./ArrivalsPanel.module.css";
 import { ConnectionNotice } from "./ConnectionNotice";
 
 const SHOWN = 3;
+const NO_CHOICE = "Elige una parada";
 
 interface ArrivalsPanelProps {
   readonly system: "trolebus" | "ecovia";
@@ -49,10 +50,12 @@ export function ArrivalsPanel(props: ArrivalsPanelProps) {
     <section className={styles.panel} data-system={system} aria-label="Llegadas">
       <ConnectionNotice live={live} now={now} />
       <label className={styles.picker}>
-        <span>Tu parada</span>
+        <span className={styles.prompt}>Tu parada</span>
+        {/* A closed select cuts a long name; this wraps it, under the invisible select. */}
+        <span className={styles.choice} data-choice={stop?.name ?? NO_CHOICE} aria-hidden="true" />
         <select value={stop?.id ?? ""} onChange={(event) => onSelect(event.target.value)}>
           <option value="" disabled>
-            Elige una parada
+            {NO_CHOICE}
           </option>
           {stops.map(({ id, name }) => (
             <option key={id} value={id}>

@@ -39,3 +39,18 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* In its own column the list takes the height left, instead of cutting short above bare space. */
+@media (min-width: 68.75rem) {
+  .overview {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .list {
+    flex: 1 1 0;
+    min-height: min(18.5rem, 50vh);
+    max-height: none;
+  }
+}

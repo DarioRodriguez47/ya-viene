@@ -33,7 +33,7 @@
   gap: var(--space-3);
   margin-right: auto;
   font-family: var(--font-title);
-  font-size: var(--size-3xl);
+  font-size: min(var(--size-3xl), 12vw);
   font-weight: 800;
   line-height: 1.1;
 }
@@ -65,6 +65,6 @@
   }
 
   .state {
-    font-size: var(--size-2xl);
+    font-size: min(var(--size-2xl), 11vw);
   }
 }

@@ -2,7 +2,7 @@
 
 ## 1. Datos
 
-- [ ] 1.1 Generar los dos fondos y sus límites desde el extracto de OpenStreetMap; pruebas de salida idéntica, cobertura de las tres líneas y peso total máximo de 200 KB comprimido
+- [x] 1.1 Generar los dos fondos y sus límites desde el extracto de OpenStreetMap; pruebas de salida idéntica, cobertura de las tres líneas y peso total máximo de 200 KB comprimido
   - agente: backend
   - depende de: ninguna
   - historia: H-001
