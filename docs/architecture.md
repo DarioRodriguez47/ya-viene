@@ -93,7 +93,7 @@ backend/libs/platform/   bus de eventos, permisos de partición, eventos apartad
 backend/services/    una carpeta por microservicio
 frontend/packages/client/   cliente TypeScript compartido por web y móvil
 frontend/apps/       web, mobile
-data/                network.json construido a partir de OpenStreetMap
+data/                líneas y fondo del mapa, construidos a partir de OpenStreetMap
 infra/               Caddy, roles de Postgres, tablero de Grafana
 load/                prueba de carga k6 y prueba de caída
 scripts/             comprobaciones, compatibilidad de contratos, verificación de traza

@@ -49,8 +49,8 @@ docker compose down -v    # detiene y borra las colas y la base de datos
 - **[Operación](http://localhost:8080/operacion):** estado del flujo, cola de cada consumidor y
   dueño de cada partición.
 - **«Tumbar un worker»**, en esa pantalla: mata uno de los dos procesos de seguimiento. Sus
-  particiones quedan sin dueño hasta que vence el permiso (lease), de hasta 5 s, otro las toma y sigue desde
-  lo que quedó sin confirmar. Admite un fallo cada 30 s.
+  particiones quedan sin dueño hasta que vence su permiso (lease), como mucho 5 s. Entonces otro las
+  toma y sigue desde lo que quedó sin confirmar. Admite un fallo cada 30 s.
 - **Precisión medida:** en la misma pantalla, después de unos minutos. Compara lo que se predijo
   con las llegadas observadas en la simulación.
 
