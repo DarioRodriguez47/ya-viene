@@ -20,11 +20,12 @@ export function LineOverview({ code, direction, buses, staleSince }: LineOvervie
       <h2 className={styles.title}>
         {buses.length ? `${count} hacia el ${DIRECTION_WORD[direction]}` : "Ningún bus en este sentido"}
       </h2>
+      {buses.length > 0 && <p id="bus-places">Dónde está cada bus</p>}
       {staleSince !== null && <p className={styles.stale}>Posiciones de las {staleSince}</p>}
       {buses.length > 0 && (
         // It scrolls when the buses are many, so the keyboard has to reach it.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        <ul className={styles.list} aria-label="Dónde está cada bus" tabIndex={0}>
+        <ul className={styles.list} aria-labelledby="bus-places" tabIndex={0}>
           {buses.map(({ vehicleId, place }) => (
             <li key={vehicleId}>
               <svg viewBox="-12 -13 24 26" aria-hidden="true">
