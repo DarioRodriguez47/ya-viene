@@ -9,8 +9,11 @@ import socket
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from functools import partial
+from itertools import batched
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 import uvicorn
@@ -35,6 +38,9 @@ SCHEMAS = [
     "events/arrivals-predicted.schema.json",
 ]
 LINE = "trole-c1"
+# Small buffers on both ends, so that a client that stops reading is felt after a few messages
+# instead of after whatever the operating system would hold for it.
+SOCKET_BUFFER = 8 * 1024
 
 
 def _schema(name: str) -> tuple[str, Resource[Any]]:
@@ -60,14 +66,20 @@ class _Server(uvicorn.Server):
 
 
 @asynccontextmanager
-async def _serving(redis_url: str, network: NetworkClient) -> AsyncIterator[str]:
+async def _serving(
+    redis_url: str, network: NetworkClient, send_buffer: int | None = None
+) -> AsyncIterator[str]:
     app = build_app(Settings(redis_url=redis_url, network_url="http://network"), network)
-    config = uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning")
-    server = _Server(config)
-    task = asyncio.create_task(server.serve())
+    server = _Server(uvicorn.Config(app, log_level="warning"))
+    listener = socket.socket()
+    if send_buffer is not None:
+        # Accepted connections inherit it.
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, send_buffer)
+    listener.bind(("127.0.0.1", 0))
+    port = listener.getsockname()[1]
+    task = asyncio.create_task(server.serve([listener]))
     async with asyncio.timeout(20):
         await server.ready.wait()
-    port = server.servers[0].sockets[0].getsockname()[1]
     try:
         yield f"ws://127.0.0.1:{port}/v1/lines"
     finally:
@@ -75,12 +87,12 @@ async def _serving(redis_url: str, network: NetworkClient) -> AsyncIterator[str]
         await task
 
 
-Serving = Callable[[], AbstractAsyncContextManager[str]]
+Serving = Callable[..., AbstractAsyncContextManager[str]]
 
 
 @pytest.fixture
 def serving(redis_url: str, redis_client: Redis, network_stub: NetworkClient) -> Serving:
-    return lambda: _serving(redis_url, network_stub)
+    return partial(_serving, redis_url, network_stub)
 
 
 @pytest.fixture
@@ -198,29 +210,47 @@ async def test_a_burst_does_not_disconnect_a_client_that_reads(
 async def test_a_client_that_stops_reading_is_closed_with_1013_and_delays_nobody(
     serving: Serving, publisher: EventPublisher, moved: Any, predicted: Any
 ) -> None:
-    async with (
-        serving() as url,
-        connect(f"{url}/{LINE}/stream", compression=None, max_queue=1) as slow,
-        connect(f"{url}/{LINE}/stream", max_size=None) as quick,
-    ):
-        await receive(quick)
-        await publisher.publish(Channel.VEHICLES_MOVED, [moved(now())])
-        await receive(quick)
-        # Big messages soon fill the buffers of the socket, and then the queue.
-        start = now(30)
-        for number in range(400):
-            event = predicted(start + timedelta(milliseconds=number), stops=1000)
-            await publisher.publish(Channel.ARRIVALS_PREDICTED, [event])
-            async with asyncio.timeout(2):
-                await quick.recv()
+    # Twice the queue of a client, in batches that a client that reads never comes near to filling.
+    batches, batch_size = 10, 20
+    # About 8 kB each: enough to fill the small buffers long before the queue is full.
+    template = predicted(now(30), stops=50)
+    updates = [
+        template.model_copy(
+            update={
+                "data": template.data.model_copy(
+                    update={"based_on": template.data.based_on + timedelta(milliseconds=number)}
+                )
+            }
+        )
+        for number in range(1, batches * batch_size + 1)
+    ]
+    deaf = socket.socket()
+    deaf.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, SOCKET_BUFFER)
+    async with serving(send_buffer=SOCKET_BUFFER) as url:
+        address = urlsplit(url)
+        deaf.connect((address.hostname, address.port))
+        deaf.setblocking(False)
+        async with (
+            connect(f"{url}/{LINE}/stream", sock=deaf, compression=None, max_queue=1) as slow,
+            connect(f"{url}/{LINE}/stream", compression=None) as quick,
+        ):
+            await receive(quick)
+            await publisher.publish(Channel.VEHICLES_MOVED, [moved(now())])
+            await receive(quick)
+            for batch in batched(updates, batch_size, strict=True):
+                await publisher.publish(Channel.ARRIVALS_PREDICTED, batch)
+                # Not validated against the schema: that would be most of the time of this test.
+                for _ in batch:
+                    async with asyncio.timeout(10):
+                        assert json.loads(await quick.recv())["type"] == "arrivals"
 
-        received: list[str | bytes] = []
-        with pytest.raises(ConnectionClosed) as closed:
-            await read_until_closed(slow, received)
-        await publisher.publish(Channel.VEHICLES_MOVED, [moved(now())])
-        assert (await receive(quick))["type"] == "vehicle"
+            received: list[str | bytes] = []
+            with pytest.raises(ConnectionClosed) as closed:
+                await read_until_closed(slow, received)
+            await publisher.publish(Channel.VEHICLES_MOVED, [moved(now())])
+            assert (await receive(quick))["type"] == "vehicle"
 
     # It missed messages, so it was cut off rather than caught up.
-    assert len(received) < 400
+    assert len(received) < len(updates)
     assert closed.value.rcvd is not None
     assert closed.value.rcvd.code == 1013
