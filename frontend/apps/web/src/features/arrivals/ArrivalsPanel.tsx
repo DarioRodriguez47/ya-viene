@@ -110,7 +110,7 @@ function Body(props: BodyProps) {
   if (!stop) {
     return (
       <Block title="Elige tu parada">
-        <p>Elige tu parada aquí o tócala en el recorrido.</p>
+        <p>Elígela en la lista «Tu parada» de arriba o tócala en el recorrido.</p>
       </Block>
     );
   }

@@ -42,7 +42,7 @@ describe("arrivals at a stop", () => {
 
   it("chooses the stop from the list", async () => {
     const { user, location } = await openStop("/linea/trole-c1");
-    expect(screen.getByText(/Elige tu parada aquí/)).toBeTruthy();
+    expect(screen.getByText(/Elígela en la lista/)).toBeTruthy();
     await user.selectOptions(screen.getByRole("combobox"), VILLAFLORA);
     expect(location()).toContain("parada=trole-c1%3Anorthbound%3Avillaflora");
   });

@@ -75,6 +75,6 @@ Se conservan roles, etiquetas y textos anunciados. Los `radio`, el `select` y el
 
 ### Detalles pedidos después de la primera vista
 
-- **Sin parada elegida:** título «Elige tu parada» y debajo la vista general de la línea: «N buses hacia el norte» y una fila por bus, de norte a sur, con el símbolo del bus y «Entre X y Z» o «En X». Es texto, no botones: la parada se elige en el selector o en el recorrido. Sin buses: «Ningún bus en este sentido».
+- **Sin parada elegida:** título «Elige tu parada» y debajo la vista general de la línea: «N buses hacia el norte», «Dónde está cada bus» y una fila por bus, de norte a sur, con el símbolo del bus y «Entre X y Z» o «En X». Es texto, no botones: la parada se elige en el selector o en el recorrido. Sin buses: «Ningún bus en este sentido».
 - **Bus sin predicción:** si un bus del sentido elegido todavía no pasa la parada y no hay llegadas para ella, el bloque dice «Calculando la llegada». «Ningún bus en camino» queda para cuando no hay ninguno.
 - **Pestaña:** `C1 · La Alameda | Ya viene`, `C1 hacia el norte | Ya viene`, `Operación | Ya viene`. Icono SVG propio: el bus en `tinta` sobre `llegada`.
