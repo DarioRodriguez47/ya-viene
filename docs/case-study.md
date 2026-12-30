@@ -122,10 +122,10 @@ El orden es publicar, guardar y confirmar. Si la caída ocurre después de guard
 ## Una historia de rendimiento
 
 1. A 2 000 posiciones por segundo, `live` usaba un núcleo entero y [el p95 del retraso era 12,2 s](results.md#cómo-se-redujo-el-retraso).
-2. La primera suposición fue mala. Un parser de Redis nativo, uvloop y dejar de calcular predicciones que no se publican (commit `e487257`) [no ayudaron: 34,4 s y 13,0 s](results.md#cómo-se-redujo-el-retraso).
+2. La primera suposición fue mala. Un parser de Redis nativo, uvloop y dejar de calcular predicciones que no se publican (commit `6f02589`) [no ayudaron: 34,4 s y 13,0 s](results.md#cómo-se-redujo-el-retraso).
 3. Un perfil con clientes conectados mostró que cerca de un cuarto del trabajo de `live` era reconstruir mensajes que ya tenían el formato correcto.
 4. Ahora los datos de cada evento se serializan una vez y los mensajes se arman alrededor de ese texto. [Con solo eso: 1,7 s, 8,8 s y 8,9 s](results.md#cómo-se-redujo-el-retraso).
-5. Después se quitaron los spans cuando no hay telemetría y se dejó una vuelta del bucle por lote (commit `28eb262`). Con ese código, [el p95 quedó entre 0,11 y 1,2 s en nueve corridas y en 6,6 s en una](results.md#prueba-de-carga). No se aisló cuánto aportó cada cambio.
+5. Después se quitaron los spans cuando no hay telemetría y se dejó una vuelta del bucle por lote (commit `c1551e5`). Con ese código, [el p95 quedó entre 0,11 y 1,2 s en nueve corridas y en 6,6 s en una](results.md#prueba-de-carga). No se aisló cuánto aportó cada cambio.
 
 Una trampa de medición: dos corridas sobre un sistema ya en uso dieron un p95 cercano a 0,1 s. En la que se conservó el informe completo, [el servidor había cerrado los sockets y solo se había visto el 1 % de las posiciones](results.md#cómo-se-redujo-el-retraso). Un retraso solo vale junto a las posiciones vistas y los sockets cerrados.
 

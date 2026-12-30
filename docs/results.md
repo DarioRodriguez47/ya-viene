@@ -42,7 +42,7 @@ fijado por digest en `load/load.mjs`.
 
 ## Prueba de carga
 
-Commit `28eb262`, comando `node load/load.mjs`: subida de 30 s, 60 s mantenidos a 2 000 posiciones
+Commit `c1551e5`, comando `node load/load.mjs`: subida de 30 s, 60 s mantenidos a 2 000 posiciones
 por segundo, lotes de 50, 4 000 vehículos. Cada corrida empezó con un entorno vacío. Estas son todas
 las corridas completas hechas con ese código, en orden. Todas mantuvieron abiertos sus sockets en vivo.
 
@@ -74,7 +74,7 @@ fallidas, p95 de ingesta menor de 200 ms. El retraso no tiene umbral en la prueb
 
 ## Prueba de caída
 
-Commit `28eb262`, comando `node load/crash.mjs`, 2026-12-30T00:31Z: 400 vehículos, un reporte cada uno
+Commit `c1551e5`, comando `node load/crash.mjs`, 2026-12-30T00:31Z: 400 vehículos, un reporte cada uno
 por segundo, detenidos 2 s después del fallo.
 
 | Medida | Resultado |
@@ -86,11 +86,11 @@ por segundo, detenidos 2 s después del fallo.
 | Vehículos ausentes del estado en vivo, o por detrás de su último reporte | 0 |
 | Mayor distancia entre una posición mostrada y la informada | 0,0 m |
 
-Una corrida anterior, en el commit `153b1ac`, tardó 5,2 s.
+Una corrida anterior, en el commit `d1e4212`, tardó 5,2 s.
 
 ## Traza
 
-Con `infra/observability.env`, `python scripts/check_trace.py` en el commit `28eb262` envió una
+Con `infra/observability.env`, `python scripts/check_trace.py` en el commit `c1551e5` envió una
 posición y encontró una sola traza con ingestion, tracking, live y arrivals.
 
 ## Precisión de los rangos
@@ -116,10 +116,10 @@ limpio:
 
 | Código | Cambio | Retraso p95 |
 |---|---|---|
-| `153b1ac` | Antes | 12,2 s |
-| `e487257` | Parser de Redis nativo, uvloop, sin predicciones que no se publican | 34,4 s y 13,0 s |
+| `d1e4212` | Antes | 12,2 s |
+| `6f02589` | Parser de Redis nativo, uvloop, sin predicciones que no se publican | 34,4 s y 13,0 s |
 | Copia de trabajo | La carga ya validada se envía tal cual | 1,7 s, 8,8 s y 8,9 s |
-| `28eb262` | Además, sin spans cuando no hay telemetría y una sola vuelta del bucle de eventos por lote | las diez corridas de arriba |
+| `c1551e5` | Además, sin spans cuando no hay telemetría y una sola vuelta del bucle de eventos por lote | las diez corridas de arriba |
 
 - El primer cambio no ayudó: **la suposición era errónea**. Un perfil tomado con clientes conectados
   mostró en qué se iba el tiempo. `live` usaba un núcleo entero, y cerca de un cuarto reconstruía

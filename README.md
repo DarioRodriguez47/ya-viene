@@ -95,7 +95,7 @@ todas las corridas en [docs/results.md](docs/results.md).
 - Fecha: 2026-12-29 (hora local)
 - Máquina: Intel Core i9-13900H (20 CPU lógicas), 15,7 GiB de RAM, Windows 11; Docker 28.3.0 con
   20 CPU y 7,6 GiB
-- Commit: `28eb262`
+- Commit: `c1551e5`
 
 **Carga de 2 000 posiciones por segundo** (`node load/load.mjs`), diez corridas completas: **8
 cumplieron los tres umbrales, una falló la latencia por poco y otra falló claramente. No se
