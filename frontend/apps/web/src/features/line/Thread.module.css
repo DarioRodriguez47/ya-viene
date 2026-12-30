@@ -1,15 +1,10 @@
 .thread {
-  --color: var(--trole);
   --buses: 5.5rem;
   display: flex;
   min-width: 0;
   min-height: 0;
   flex-direction: column;
   border: 0;
-}
-
-.thread[data-system="ecovia"] {
-  --color: var(--ecovia);
 }
 
 .scroller {
@@ -51,7 +46,7 @@
   bottom: 0;
   left: calc(var(--buses) + var(--space-2) + 0.625rem - 3px);
   width: 6px;
-  background: var(--color);
+  background: var(--system);
   content: "";
 }
 
@@ -72,9 +67,9 @@
   position: relative;
   width: 0.875rem;
   height: 0.875rem;
-  border: 3px solid var(--color);
+  border: 3px solid var(--system);
   border-radius: 50%;
-  background: var(--nube);
+  background: var(--blanco);
   grid-column: 2;
   justify-self: center;
 }
@@ -92,13 +87,13 @@
 .radio:checked ~ .dot {
   width: 1.25rem;
   height: 1.25rem;
-  border-color: var(--asfalto);
-  background: var(--letrero);
+  border-color: var(--tinta);
+  background: var(--llegada);
 }
 
 .radio:checked ~ .name {
   padding-block: 0.125rem;
-  background: var(--letrero);
+  background: var(--llegada);
   font-weight: 600;
 }
 
@@ -123,10 +118,10 @@
   top: 0;
   left: calc(var(--buses) - 2rem - var(--lane) * 1.75rem);
   width: 1.75rem;
-  border: 2px solid var(--nube);
-  background: var(--color);
-  color: var(--nube);
-  font-family: var(--font-letrero);
+  border: 2px solid var(--blanco);
+  background: var(--system);
+  color: var(--blanco);
+  font-family: var(--font-title);
   font-size: var(--size-m);
   font-weight: 800;
   line-height: 1.2;

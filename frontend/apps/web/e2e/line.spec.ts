@@ -37,6 +37,8 @@ test("line, direction and stop can be chosen with the keyboard only", async ({ p
   await expect(line).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/linea\/ecovia-e1/);
+  // The URL changes before the new line renders; keys sent in between would act on the old one.
+  await expect(page.getByRole("heading", { name: /^Línea E1/ })).toBeAttached();
   await expect(picker).toBeVisible();
 
   await tabTo(page, page.getByRole("radio", { name: "norte", exact: true }));

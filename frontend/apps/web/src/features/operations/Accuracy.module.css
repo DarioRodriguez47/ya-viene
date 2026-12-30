@@ -16,13 +16,13 @@
   width: 100%;
   max-width: 52rem;
   border-collapse: collapse;
-  background: var(--nube);
+  background: var(--blanco);
 }
 
 .table th,
 .table td {
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--linea-gris);
+  border-bottom: 1px solid var(--borde);
   text-align: left;
   vertical-align: bottom;
   font-variant-numeric: tabular-nums;
@@ -33,13 +33,13 @@
 }
 
 .table thead th {
-  border-bottom: 3px solid var(--asfalto);
-  font-size: var(--size-s);
+  border-bottom: 3px solid var(--tinta);
+  font-size: var(--size-xs);
 }
 
 @media (max-width: 30rem) {
   .table {
-    font-size: var(--size-s);
+    font-size: var(--size-xs);
   }
 
   .table th,

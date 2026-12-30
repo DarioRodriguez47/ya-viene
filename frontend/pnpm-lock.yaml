@@ -124,11 +124,14 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource/sofia-sans':
-        specifier: ^5.2.8
+      '@fontsource/fira-code':
+        specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource/sofia-sans-extra-condensed':
-        specifier: ^5.2.8
+      '@fontsource/lexend':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/open-sans':
+        specifier: ^5.3.1
         version: 5.3.1
       '@tanstack/react-query':
         specifier: ^5.90.0
@@ -1117,11 +1120,14 @@ packages:
     resolution: {integrity: sha512-EbxYllZ7/ozONVZd425cm4XnolfW+AmSFT5aP7Jdno6oc3WrYQcHz2CO20z/2rwWwYgztmV2PXvYH+BQ8YFjqg==}
     hasBin: true
 
-  '@fontsource/sofia-sans-extra-condensed@5.3.1':
-    resolution: {integrity: sha512-qWvJPxdYLx4mo86DGDHqZjgHWt92alW3v200vuEs86sbgNqJy/F4LzjEc3HKvwyY/Wn8FgK/jIl5JQfWgRKmBA==}
+  '@fontsource/fira-code@5.3.1':
+    resolution: {integrity: sha512-8wNl/W7XnXCLCK7NP53+Va3MMfiyrynTX9Zqx08U3GRYmVpZgXM5lCFdFM/9cfsHJ/b8tIpSVzKnch502O7cBQ==}
 
-  '@fontsource/sofia-sans@5.3.1':
-    resolution: {integrity: sha512-+AesNV5ZJZeBump3jSUf6wm7yqvnRBRM9w8pZde2lKQ7wZYr3GTyfyHsmowwVEdXTJztjje6e0xhRqiBjemmGQ==}
+  '@fontsource/lexend@5.3.1':
+    resolution: {integrity: sha512-gaHeY5TWiquQA/t7G7fixNChNdzQkUv3/EV9NeqyvvYRMb0b3Bh7SrKFzwDiDV5Ln06a7LlbhMrpNTXo4C/+EA==}
+
+  '@fontsource/open-sans@5.3.1':
+    resolution: {integrity: sha512-wlDkPKQM9qrD98W/7UfeAMv3fBcBX8WZo+EqhFK4ePRCvEAe1LELSz6KJ1UQYa44x9fTXMBOolQZ8lsGx4Q5Rw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -6663,9 +6669,11 @@ snapshots:
       chalk: 4.1.2
       js-yaml: 4.3.3
 
-  '@fontsource/sofia-sans-extra-condensed@5.3.1': {}
+  '@fontsource/fira-code@5.3.1': {}
 
-  '@fontsource/sofia-sans@5.3.1': {}
+  '@fontsource/lexend@5.3.1': {}
+
+  '@fontsource/open-sans@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

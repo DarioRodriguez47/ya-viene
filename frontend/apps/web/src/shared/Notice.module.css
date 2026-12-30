@@ -2,19 +2,27 @@
   display: grid;
   gap: var(--space-2);
   justify-items: start;
-  padding: var(--space-3) var(--space-4);
-  border-left: 6px solid var(--asfalto);
-  background: var(--nube);
+  padding: var(--space-4);
+  border: var(--border-strong) solid var(--tinta);
+  border-radius: var(--radius);
+  background: var(--blanco);
 }
 
 .title {
-  font-weight: 600;
+  font-family: var(--font-title);
+  font-size: var(--size-xl);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .action {
-  padding: var(--space-2) var(--space-4);
-  border: 2px solid var(--asfalto);
-  background: var(--nube);
-  font-weight: 600;
+  min-height: 2.75rem;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-strong) solid var(--tinta);
+  border-radius: var(--radius);
+  background: var(--tinta);
+  color: var(--blanco);
+  font-weight: 700;
   cursor: pointer;
 }

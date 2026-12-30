@@ -8,15 +8,15 @@
   justify-self: start;
   padding: var(--space-1) var(--space-5) var(--space-2);
   background: var(--trole);
-  color: var(--nube);
-  font-family: var(--font-letrero);
+  color: var(--blanco);
+  font-family: var(--font-title);
   font-size: var(--size-3xl);
   font-weight: 800;
   line-height: 1;
 }
 
 .sign[data-status="delayed"] {
-  background: var(--asfalto);
+  background: var(--tinta);
 }
 
 .sign[data-status="stopped"] {
@@ -24,7 +24,7 @@
 }
 
 .count {
-  font-family: var(--font-letrero);
+  font-family: var(--font-title);
   font-size: var(--size-2xl);
   font-weight: 800;
 }
@@ -43,7 +43,7 @@
 .table th,
 .table td {
   padding: var(--space-2) var(--space-3) var(--space-2) 0;
-  border-bottom: 1px solid var(--linea-gris);
+  border-bottom: 1px solid var(--borde);
   text-align: left;
   font-variant-numeric: tabular-nums;
 }

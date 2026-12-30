@@ -7,10 +7,18 @@
 }
 
 html {
-  background: var(--cielo);
-  color: var(--asfalto);
-  font-family: var(--font-texto);
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--font-text);
+  font-weight: 500;
   line-height: 1.4;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  line-height: 1.2;
 }
 
 button,

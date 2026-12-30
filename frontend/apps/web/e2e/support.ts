@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, type TestInfo } from "@playwright/test";
 
 export const SHARED_LINK = "/linea/trole-c1?sentido=sur&parada=trole-c1%3Asouthbound%3Amariana-de-jesus";
-export const RANGE = /^(\d+ a \d+ min|Llegando)$/;
+export const RANGE = /^(\d+ a \d+ min|menos de \d+ min|Llegando)$/;
 
 export const arrivalsList = (page: Page) => page.getByRole("list", { name: /Próximos buses/ });
 

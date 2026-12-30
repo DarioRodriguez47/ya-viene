@@ -16,6 +16,14 @@ import styles from "./LinePage.module.css";
 import { readSelection, twinStop, writeSelection, type Selection } from "./selection";
 
 export function LinePage() {
+  return (
+    <div className={styles.page}>
+      <LineContent />
+    </div>
+  );
+}
+
+function LineContent() {
   const { network } = useServices();
   const { lineId } = useParams();
   const navigate = useNavigate();

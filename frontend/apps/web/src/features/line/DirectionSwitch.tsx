@@ -1,4 +1,5 @@
 import type { Direction } from "@yaviene/client";
+import { Arrow } from "../../shared/Arrow";
 import { DIRECTION_WORD } from "../../shared/labels";
 import styles from "./DirectionSwitch.module.css";
 
@@ -22,7 +23,9 @@ export function DirectionSwitch({ value, onChange }: DirectionSwitchProps) {
             checked={direction === value}
             onChange={() => onChange(direction)}
           />
-          <span className={styles.word}>{DIRECTION_WORD[direction]}</span>
+          <span className={styles.word}>
+            <Arrow direction={direction === "northbound" ? "up" : "down"} /> {DIRECTION_WORD[direction]}
+          </span>
         </label>
       ))}
     </fieldset>

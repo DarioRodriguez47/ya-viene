@@ -1,6 +1,9 @@
-import "@fontsource/sofia-sans/latin-400.css";
-import "@fontsource/sofia-sans/latin-600.css";
-import "@fontsource/sofia-sans-extra-condensed/latin-800.css";
+import "@fontsource/fira-code/latin-600.css";
+import "@fontsource/lexend/latin-700.css";
+import "@fontsource/lexend/latin-800.css";
+import "@fontsource/open-sans/latin-500.css";
+import "@fontsource/open-sans/latin-600.css";
+import "@fontsource/open-sans/latin-700.css";
 import "./shared/tokens.css";
 import "./shared/base.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

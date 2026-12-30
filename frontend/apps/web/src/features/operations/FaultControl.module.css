@@ -10,17 +10,17 @@
   padding: var(--space-1) var(--space-5);
   border: 3px solid var(--ecovia);
   background: var(--ecovia);
-  color: var(--nube);
-  font-family: var(--font-letrero);
+  color: var(--blanco);
+  font-family: var(--font-title);
   font-size: var(--size-xl);
   font-weight: 800;
   cursor: pointer;
 }
 
 .button:disabled {
-  border-color: var(--asfalto-suave);
-  background: var(--nube);
-  color: var(--asfalto-suave);
+  border-color: var(--tinta-suave);
+  background: var(--blanco);
+  color: var(--tinta-suave);
   cursor: default;
 }
 
