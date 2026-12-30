@@ -2,7 +2,7 @@
 
 ## 1. Base
 
-- [ ] 1.1 Cambiar tokens, fuentes, base, encabezado y avisos comunes; las pruebas pasan y ninguna petición sale del propio origen
+- [x] 1.1 Cambiar tokens, fuentes, base, encabezado y avisos comunes; las pruebas pasan y ninguna petición sale del propio origen
   - agente: frontend
   - depende de: ninguna
   - historia: H-005
