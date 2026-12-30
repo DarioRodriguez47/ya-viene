@@ -1,7 +1,7 @@
-# 5. One active arrivals instance
+# 5. Una sola instancia activa de arrivals
 
-**Decision.** Run a single `arrivals` instance. It keeps segment statistics, calibration and trips in memory, writes them through to PostgreSQL and reloads them on start. If publishing or saving fails, the process exits and restarts from the saved state instead of trying to undo changes in memory.
+**Decisión.** Ejecutar una sola instancia de `arrivals`. Mantiene en memoria las estadísticas por tramo, la calibración y los viajes, los escribe a la vez en PostgreSQL y los recarga al arrancar. Si falla al publicar o al guardar, el proceso sale y arranca de nuevo desde el estado guardado, en lugar de intentar deshacer cambios en memoria.
 
-**Why.** Partitions follow the vehicle, but segment speeds and calibration belong to the line. Two instances would learn from half the buses each and overwrite one another. One process handles far more than the city's trunk fleet.
+**Por qué.** Las particiones siguen al vehículo, pero las velocidades por tramo y la calibración pertenecen a la línea. Dos instancias aprenderían cada una de la mitad de los buses y se sobrescribirían entre sí. Un solo proceso atiende mucho más que la flota troncal de la ciudad.
 
-**Cost.** Predictions pause while it restarts; bus positions keep flowing. To scale out, repartition `vehicles.moved` by line, so one instance owns everything a line needs.
+**Costo.** Las predicciones se pausan mientras se reinicia; las posiciones de los buses siguen fluyendo. Para escalar, hay que reparticionar `vehicles.moved` por línea, de modo que una instancia sea dueña de todo lo que necesita una línea.
