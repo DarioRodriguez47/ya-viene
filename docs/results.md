@@ -1,19 +1,19 @@
 # Measured results
 
-**Preliminary.** Other work was running on the machine while these were taken. They are to be
-repeated on a quiet machine before any figure is quoted elsewhere.
+Taken on 2026-12-29 (local time) on one laptop: 13th Gen Intel Core i9-13900H, 20 logical CPUs,
+15.7 GiB RAM, Windows 11; Docker 28.3.0 with 20 CPUs and 7.6 GiB. All data is simulated.
 
 ## Summary
 
-- The latest run met the three load thresholds: 2,000 accepted positions per second, no failed
-  requests, ingestion p95 36.3 ms.
-- **The same profile also missed all three, three times**, while containers of other projects
-  were running. See "Runs that missed".
-- **The live view falls far behind at this rate**: in the latest run a position took 10.0 s (p50)
-  and 12.2 s (p95) to reach the WebSocket. There is no threshold on this delay.
-- Arrivals also falls behind (peak backlog 33,069 movements in the latest run).
-- The crash test passed: every vehicle ended at its last reported position, and the partitions of
-  the crashed worker had a new owner 5.2 s after the fault request.
+- **Load, 2,000 positions per second:** 8 of 10 full runs of the current code met the three
+  thresholds. One missed the latency threshold by little (p95 208 ms) and one failed clearly
+  (2.2 % of requests failed, p95 2.3 s). **The cause of that variation was not found.** Read 2,000
+  positions per second as the edge of what this setup takes, not as a comfortable capacity.
+- **Delay until the live socket:** p95 between 0.11 and 1.2 s in nine runs, 6.6 s in the failed one.
+- **Crash of a tracking worker:** passed. All 400 vehicles ended at their last reported position, and
+  the partitions of the dead worker had a new owner 5.9 s after the fault request.
+- **Trace:** one position appears in one trace in ingestion, tracking, live and arrivals.
+- The demo fleet is 48 buses, about 24 positions per second.
 
 ## How to run
 
@@ -37,102 +37,98 @@ end-to-end delay runs from the moment a batch is built to the moment k6 receives
 the line's WebSocket; both ends use the clock of the one k6 process. k6 is pinned by digest in
 `load/load.mjs`.
 
-## Latest runs
+## Load test
 
-### Load test
+Commit `28eb262`, command `node load/load.mjs`: ramp 30 s, hold 60 s at 2,000 positions per second,
+batches of 50, 4,000 vehicles. Each run started from an empty stack. These are all the full runs made
+with that code, in order. Every one kept its live sockets open.
 
-- Date: 2026-12-29T23:43:28.815Z
-- Machine: 13th Gen Intel(R) Core(TM) i9-13900H, 20 logical CPUs, 15.7 GiB RAM, Windows_NT 10.0.26300
-- Docker 28.3.0: 20 CPUs, 7.6 GiB memory
-- Containers of other projects running at the end: 1
-- Commit: 153b1ac
-- Command: `node load/load.mjs`
-- Profile: ramp 30 s, hold 60 s at 2000 positions/s, batches of 50 positions per request, 4000 vehicles
+| Run | Accepted/s | Failed requests | Ingestion p50 / p95 | Delay p50 / p95 / max | Seen on the socket | Peak arrivals backlog | Thresholds |
+|---|---|---|---|---|---|---|---|
+| 1 | about 2,000 | 0 % | p95 8 ms | 62 / 114 / 641 ms | 100 % | 2,374 | met |
+| 2 | about 2,000 | 0 % | p95 60 ms | 73 / 390 / 731 ms | 100 % | 7,703 | met |
+| 3 | about 2,000 | 0 % | p95 7 ms | 60 / 111 / 261 ms | 100 % | 992 | met |
+| 4 | about 2,000 | 0 % | p95 30 ms | 73 / 714 / 1,056 ms | 100 % | 11,096 | met |
+| 5 | 1,946.7 | 2.189 % | 10.3 / 2,285.8 ms | 112 / 6,636 / 12,498 ms | 97.39 % | 56,468 | **all missed** |
+| 6 | 2,000.0 | 0 % | 8.6 / 130.0 ms | 95 / 927 / 1,501 ms | 100 % | 19,140 | met |
+| 7 | 2,000.0 | 0 % | 6.2 / 35.2 ms | 74 / 262 / 714 ms | 100 % | 7,137 | met |
+| 8 | 2,000.8 | 0 % | 13.1 / 208.3 ms | 147 / 1,202 / 2,154 ms | 100 % | 32,172 | **latency missed** |
+| 9 | 2,000.8 | 0 % | 6.1 / 28.6 ms | 71 / 177 / 640 ms | 100 % | 6,459 | met |
+| 10 | 2,000.0 | 0 % | 5.1 / 38.6 ms | 70 / 244 / 538 ms | 100 % | 6,947 | met |
 
-| Measure | Result | Threshold |
-|---|---|---|
-| Accepted positions per second (hold) | 2000.8 | `count>=118800` met |
-| Failed requests, ramp and hold (not 202, or a position rejected) | 0.000 % | `rate<0.01` met |
-| Ingestion latency p50 / p95 / p99 / max (hold) | 9.4 ms / 36.3 ms / 177.9 ms / 357.8 ms | `p(95)<200` met |
-| End-to-end delay p50 / p95 / p99 / max | 9995.0 ms / 12223.0 ms / 12515.0 ms / 12642.0 ms |  |
-| Positions of the hold seen on the live socket | 120050 of 120050 (100.00 %) |  |
-| Live sockets closed by the server | 0 |  |
-| Request iterations k6 could not start | 0 |  |
-| Peak tracking backlog (sampled every second) | 675 |  |
-| Peak arrivals backlog (sampled every second) | 33069 |  |
-| Time to empty both backlogs after k6 ended | 0.0 s |  |
+Thresholds: at least 118,800 positions accepted in the hold, under 1 % of failed requests, ingestion
+p95 under 200 ms. The delay has no threshold in the test.
 
-The last row is zero because k6 keeps listening for 30 s after it stops sending.
+### What was ruled out about the variation
 
-### Crash test
+- Run 8 was sampled every few seconds: Redis reported no delayed fsync, and the pressure counters of
+  the Docker VM showed no waiting for memory and at most about 4 % for CPU and 2 % for disk.
+- The processor stayed near 86 % of its nominal clock under load in runs 9 and 10, which passed, and
+  near 85 % in run 8, which did not. Clock speed does not explain the difference.
+- Run 5 was not sampled, so its cause is unknown. When a run goes badly the arrivals backlog is also
+  high, but which one causes the other was not established.
 
-- Date: 2026-12-29T23:44:02.805Z
-- Machine: 13th Gen Intel(R) Core(TM) i9-13900H, 20 logical CPUs, 15.7 GiB RAM, Windows_NT 10.0.26300
-- Docker 28.3.0: 20 CPUs, 7.6 GiB memory
-- Containers of other projects running at the end: 1
-- Commit: 153b1ac
-- Command: `node load/crash.mjs`
-- Traffic: 400 vehicles, one report each per second, stopped 2 s after the fault
+## Crash test
+
+Commit `28eb262`, command `node load/crash.mjs`, 2026-12-30T00:31Z: 400 vehicles, one report each per
+second, stopped 2 s after the fault.
 
 | Measure | Result |
 |---|---|
 | Verdict | passed |
-| From the fault request until the dead worker's partitions all had a new owner | 5.2 s |
+| From the fault request until the dead worker's partitions all had a new owner | 5.9 s |
 | Tracking backlog emptied | yes |
-| Vehicles that reported | 400 of 400 |
-| Failed sends | 0 |
-| Vehicles missing from the live snapshot | 0 |
-| Vehicles behind their last report | 0 |
-| Vehicles more than 50 m from their last report | 0 |
+| Vehicles that reported / failed sends | 400 of 400 / 0 |
+| Vehicles missing from the live snapshot, or behind their last report | 0 |
 | Largest distance between a shown and a reported position | 0.0 m |
 
-## Runs that missed
+An earlier run, on commit `153b1ac`, took 5.2 s.
 
-Same profile (ramp 30 s, hold 60 s, 2,000 positions per second, batches of 50) on the same
-machine and date, with the load scripts before they were committed. Later edits to the scripts
-changed only the report.
+## Trace
 
-| Run | Other containers running | Accepted/s | Failed requests | Ingestion p95 | Delay p50 / p95 | Positions seen on live |
-|---|---|---|---|---|---|---|
-| 1 | 13 | 1901.7 | 3.500 % | 2581.1 ms | 33.8 s / 57.3 s | 29.85 % |
-| 2 | 13 | 1730.8 | 9.637 % | 3271.1 ms | 46.5 s / 58.0 s | 22.94 % |
-| 3 | 5 | 1637.5 | 13.688 % | 3038.0 ms | 48.0 s / 57.2 s | 23.39 % |
+With `infra/observability.env`, `python scripts/check_trace.py` on commit `28eb262` posted one
+position and found a single trace holding ingestion, tracking, live and arrivals.
 
-In all three the server closed the three live sockets of the test as too slow. Peak arrivals
-backlog was 99,519 and 92,360 movements in runs 1 and 2.
+## Accuracy of the ranges
 
-## Looking for the bottleneck
+`GET /api/arrivals/v1/accuracy` at 2026-12-30T01:02Z, about 21 minutes after starting from an empty
+database with the 48 simulated buses. Other tests ran on the machine meanwhile. The goal is that 80 %
+of arrivals fall inside the predicted range.
 
-Run 3 was followed, from a clean stack each time, by three more runs of the full profile:
+| Minutes ahead | Arrivals measured | Inside the range | Mean error | Mean error assuming 18 km/h |
+|---|---|---|---|---|
+| 0 to 3 | 442 | 84.4 % | 19.6 s | 21.7 s |
+| 3 to 10 | 374 | 84.8 % | 44.8 s | 48.9 s |
+| 10 to 30 | 195 | 87.2 % | 78.2 s | 79.1 s |
 
-| Run | Ingestion replicas | Other containers running | Accepted/s | Failed requests | Ingestion p95 | Delay p50 / p95 |
-|---|---|---|---|---|---|---|
-| 3 | 1 | 5 | 1637.5 | 13.688 % | 3038.0 ms | 48.0 s / 57.2 s |
-| 4 | 2 | 1 | 2000.8 | 0.000 % | 31.5 ms | 11.1 s / 12.5 s |
-| 5 | 1 | 1 | 2000.8 | 0.000 % | 45.3 ms | 12.3 s / 15.5 s |
-| 6 | 2 | 1 | 2000.8 | 0.000 % | 32.3 ms | 3.6 s / 13.2 s |
+The ranges hold slightly more than intended, so they are a little wider than needed. After this short
+time the model beats the constant speed only by 1 to 10 %. This describes the simulation, not Quito's
+traffic.
 
-One replica meets the thresholds when little else is running, so no second replica was added and
-no code was changed. The misses coincide with other projects' containers, but the number of
-containers is not a measure of their load: **the cause of the multi-second latency is not proven**.
+## How the delay was reduced
 
-What the evidence does show:
+The first versions took seconds to show a position at this rate. Same profile, clean stack:
 
-- **Live is limited to one core.** It used a full core during the holds, including with arrivals
-  stopped. A sampling profile showed no single hotspot: reading the streams, validating, encoding
-  and writing to sockets each take a share. The delay grows during sustained load: a 15 s run had
-  a p50 of 108 ms, the 90 s profile about 10 s.
-- **Arrivals is a single instance by design** (ADR 5) and does not keep up with 2,000 movements
-  per second.
-- **Ingestion is sensitive to what else runs.** With arrivals stopped, four shorter runs (ramp
-  10 s, hold 30 s) met the error threshold, with p95 of 131.8, 141.4, 246.1 and 627.5 ms. In a
-  stalled period with the whole pipeline running, its event loop had no idle samples, and failed
-  requests came from waiting more than 2 s for one of its 8 Redis connections. Measured alone,
-  parsing, building and serialising a batch of 50 costs about 0.8 ms of CPU.
-- **Redis itself did not stall for seconds**: its latency monitor recorded at most 59 ms.
+| Code | Change | Delay p95 |
+|---|---|---|
+| `153b1ac` | Before | 12.2 s |
+| `e487257` | Native Redis parser, uvloop, no unpublished predictions | 34.4 s and 13.0 s |
+| Working copy | Validated payload sent as is | 1.7 s, 8.8 s and 8.9 s |
+| `28eb262` | Also no spans without telemetry, and one event loop turn per batch | the ten runs above |
 
-Possible next steps, none of them small or measured here: make live do less work per event or
-split it by line, and partition `vehicles.moved` by line so arrivals can scale (ADR 5).
+- The first change did not help: **the guess was wrong**. A profile taken with clients connected showed
+  where the time went. `live` used a full core, and about a quarter of it rebuilt messages that
+  already had the right format.
+- The effect of each later change was not isolated, and variation between runs is large.
+- **A trap:** two runs against a stack already in use reported a p95 near 0.1 s. In the one whose full
+  report was kept, the server had closed the test's sockets and only 1 % of the positions had been
+  seen. A delay counts only next to the share of positions seen and the sockets closed, which is why
+  the report prints them together.
+- Before any of this, three runs with 5 to 13 containers of other projects running missed every
+  threshold, with 3.5 to 13.7 % of failed requests.
+
+Not done, and not measured: dividing `live` by line, and partitioning `vehicles.moved` by line so that
+arrivals can scale ([ADR 5](adr/0005-single-arrivals-instance.md)).
 
 ## Proof that the tests can fail
 
@@ -149,7 +145,7 @@ split it by line, and partition `vehicles.moved` by line so arrivals can scale (
 - One laptop with Docker Desktop on Windows; k6, the services, Redis and PostgreSQL share it.
   Nothing here says what a server, or a real network between devices and the edge, would do.
 - The load is uniform: valid positions, a steady rate, three WebSocket clients, one per line.
-- One passing run is not a distribution. Repeats of the same profile varied widely.
+- Ten runs on one evening are not a distribution, and they varied widely (see above).
 - Backlogs are sampled about once a second, so peaks are lower bounds.
 - The crash test proves that the **latest** position of each vehicle survives, not that every
   intermediate event was processed, and it does not check arrivals. Its 50 m tolerance is for
