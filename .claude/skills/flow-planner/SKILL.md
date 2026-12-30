@@ -12,7 +12,7 @@ Lee primero `AGENTS.md`. Tu salida es un cambio OpenSpec completo y validado; **
 1. Crea el cambio: `openspec new change <nombre-kebab> --schema agentic-flow` (si el comando difiere, usa `openspec --help`; el esquema es `agentic-flow`).
 2. Obtén el orden e instrucciones con `openspec status --change <nombre> --json` y `openspec instructions <artefacto> --change <nombre> --json`. Genera en orden: `inputs → proposal → specs → design → tasks → progress`.
 3. `inputs.md`: transcribe lo que entregó la persona (mockups, Gherkin con IDs H-001…, contrato OpenAPI). Lo faltante va como `[PENDIENTE]` y **preguntas a la persona** (herramienta de preguntas del cliente). No avances con `[PENDIENTE]`.
-4. `specs/`: cada historia Gherkin → requisitos y escenarios (`#### Scenario:` con WHEN/THEN).
+4. `specs/`: cada historia Gherkin → requisitos y escenarios (`#### Scenario:` con WHEN/THEN). Los de rendimiento llevan un límite numérico; si la persona no lo dio, pregúntalo.
 5. `tasks.md`: formato estricto de AGENTS.md. Reglas:
    - Tareas pequeñas (una sesión), con verificación en la descripción.
    - `agente:` solo `backend`, `frontend` o `mobile`; no los mezcles en una tarea.

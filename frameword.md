@@ -33,7 +33,7 @@ FontColor #3B3936
 together {
 rectangle "<b>UI / mockups</b>\nPantallas y campos" as ui <<human>>
 rectangle "<b>Historias y reglas</b>\nCriterios en Gherkin" as hist <<human>> #E6F4EA;line:D9822B;line.bold
-rectangle "<b>Contratos OpenAPI</b>\nY arquitectura del BFF" as api <<human>>
+rectangle "<b>Contratos OpenAPI</b>\nY arquitectura del backend" as api <<human>>
 }
 
 rectangle "<b>Agente planificador</b>\nDescompone en tareas y dependencias" as plan <<agent>> #EAE8FB;line:D9822B;line.bold
@@ -61,7 +61,7 @@ prog --> orq
 
 rectangle "Ejecución en paralelo (worktrees aislados)" as par #FAFAFA;line.dashed;line:CCCCCC {
 rectangle "<b>Agente Frontend</b>\nPantallas contra mockups" as fe <<agent>> #EAE8FB;line:D9822B;line.bold
-rectangle "<b>Agente BFF</b>\nOrquestación contra contrato" as bff <<agent>> #EAE8FB;line:D9822B;line.bold
+rectangle "<b>Agentes Backend y Mobile</b>\nContra contrato y specs" as bff <<agent>> #EAE8FB;line:D9822B;line.bold
 }
 
 orq --> fe

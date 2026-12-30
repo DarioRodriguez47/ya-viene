@@ -28,13 +28,15 @@ Al recibir una petición, identifica la fase y **carga primero la skill del rol*
 5. **Cada tarea declara** `agente`, `depende de` e `historia` (ver formato abajo). Un agente solo toca tareas cuyo `agente:` sea el suyo.
 6. **Aislamiento:** cada agente trabaja en su worktree. Las tareas encadenadas de un mismo agente comparten worktree, con un commit por tarea. Nunca edites la rama principal directamente.
 7. **Backend, Frontend y Mobile** implementan contra `/contracts` y los specs. No cambies contratos ni diseño: si son incorrectos, detente y avisa al orquestador.
-8. **Una tarea solo se cierra con** `node flow/flow.mjs done <change> <tarea> [--dir=<worktree>]`, que ejecuta lint, tipos y unit tests (`flow/flow.config.json`). Nunca edites el checkbox a mano ni desactives checks.
+8. **Una tarea solo se cierra con** `node flow/flow.mjs done <change> <tarea> [--dir=<worktree>]`, que ejecuta lint, tipos y unit tests y, si pasan, los `agentChecks` del agente de la tarea: integración y arranque real para los que tocan servicios (`flow/flow.config.json`). Nunca edites el checkbox a mano ni desactives checks.
 9. **Reintentos:** si fallan los checks, corrige y registra `node flow/flow.mjs metric <change> retry task=<id>`. Máximo `maxRetries`; al agotarse, **escala a una persona**.
 10. **Memoria:** al empezar lee tu sección en `progress.md`; al terminar actualízala (hecho, decisiones, bloqueos, reintentos, siguiente paso).
 11. **PR:** una rama/PR por tarea o grupo coherente, con diff, resultado de checks e IDs de historia. Registra `metric <change> pr_opened`. Los comentarios de Revisión Dev se convierten en nuevas tareas y `metric ... review_comment` / `rework`.
 12. **Mejora continua:** los agentes proponen cambios a `AGENTS.md`/skills a partir de `node flow/flow.mjs retro`; solo se aplican con aprobación humana.
 13. **Secretos y ámbito:** nunca commitees secretos; no modifiques archivos fuera del alcance de la tarea.
 14. Idioma de artefactos: español (encabezados estructurales y SHALL/MUST de OpenSpec en inglés).
+15. **Límites medibles:** todo requisito de rendimiento fija un número (p. ej. "p95 menor de 1 s") o explica por qué no con `[SIN LÍMITE: motivo]`. El gate lo comprueba.
+16. **Rama principal sana:** después de cada unión ejecuta `node flow/flow.mjs verify [--dir=<worktree en ese mismo commit>]`. Si falla, se arregla antes de unir nada más: dos ramas correctas por separado pueden romperse juntas.
 
 ## Formato de tareas (`tasks.md`)
 
@@ -54,7 +56,7 @@ Al recibir una petición, identifica la fase y **carga primero la skill del rol*
 1. `openspec-propose` (o `openspec new change <nombre> --schema agentic-flow`) y completa los artefactos en orden con la skill `flow-planner`.
 2. `node flow/flow.mjs gate <change>` → `node flow/flow.mjs backlog <change>` → pedir aprobación a una persona.
 3. Persona aprueba (`approve`). Si pide ajustes: vuelve al paso 1 sin código.
-4. Orquestador: `node flow/flow.mjs next <change> --json` → por cada tarea lista: `worktree` → agente (frontend/bff) implementa → `done` → PR.
+4. Orquestador: `node flow/flow.mjs next <change> --json` → por cada tarea lista: `worktree` → agente (backend/frontend/mobile) implementa → `done` → PR.
 5. Persona revisa el PR; comentarios → nuevas tareas → repetir 4.
 6. Al terminar: `openspec archive` (skill `openspec-archive-change`) y `node flow/flow.mjs retro <change>`.
 

@@ -12,6 +12,12 @@
     "types": "node scripts/checks.mjs types",
     "unit": "node scripts/checks.mjs unit"
   },
+  "agentChecks": {
+    "backend": {
+      "integration": "node scripts/checks.mjs integration",
+      "start": "node scripts/start_check.mjs"
+    }
+  },
   "requireChecks": true,
   "tracker": "file"
 }
